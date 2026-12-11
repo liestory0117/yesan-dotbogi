@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정부·지자체 사업 확인하기 v2 — 전국 중복사업·예산안 분석</title>
+<style>
+:root{--navy:#14325c;--blue:#2a78d6;--ink:#1d2433;--sub:#5b6577;--line:#dfe4ec;--bg:#f4f6fa;--card:#fff;
+--red:#c8372d;--redbg:#fdeceb;--amber:#9a5a00;--amberbg:#fff3df;--sky:#1e6fb8;--skybg:#e6f1fb;--gray:#6b7280;--graybg:#eef0f3;--green:#1f7a45;--greenbg:#e5f4ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.55}
+header{background:var(--navy);color:#fff;padding:16px 28px 0}
+header h1{margin:0;font-size:21px;letter-spacing:-.3px}
+header .sub{opacity:.82;font-size:13.5px;margin-top:2px}
+.mock{display:inline-block;background:#ffd666;color:#3d2b00;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;margin-left:8px;vertical-align:3px}
+.ver{display:inline-block;border:1px solid rgba(255,255,255,.4);font-size:11.5px;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:3px}
+nav{display:flex;gap:2px;margin-top:12px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#c9d6ea;font:inherit;font-size:14.5px;padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--bg);color:var(--navy);font-weight:700}
+nav button.key{color:#ffe08a}
+nav button.key.on{color:var(--navy)}
+main{max-width:1240px;margin:0 auto;padding:22px 24px 60px}
+section{display:none}section.on{display:block}
+h2.t{font-size:19px;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.grid2b{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:4px}
+input[type=text],input[type=password],textarea,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+.w100{width:100%}
+textarea{min-height:60px;resize:vertical;width:100%}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{white-space:nowrap;font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn.sm{font-size:13px;padding:5px 10px}
+.btn:hover{filter:brightness(.97)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:14px;margin:0 10px 0 0;color:var(--ink);font-weight:500}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.b-red{background:var(--redbg);color:var(--red)}.b-amber{background:var(--amberbg);color:var(--amber)}.b-sky{background:var(--skybg);color:var(--sky)}.b-gray{background:var(--graybg);color:var(--gray)}.b-green{background:var(--greenbg);color:var(--green)}.b-yellow{background:#fff8d6;color:#7a6000}
+.type{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-right:6px;white-space:nowrap}
+.meta{font-size:13.5px;color:var(--sub)}
+.kw{display:inline-block;background:#eef3fb;color:var(--navy);font-size:12.5px;border-radius:4px;padding:1px 7px;margin:2px 4px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;color:var(--sub);font-weight:600;font-size:13px;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nw{white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#f5f8fd}
+.tablewrap{padding:0;overflow:auto;max-height:640px}
+.tablewrap th{position:sticky;top:0;z-index:1}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:160px;flex:1}
+.stat b{display:block;font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--sub)}
+.empty{color:var(--sub);padding:18px;text-align:center}
+.note{font-size:13px;color:var(--sub)}
+.ok{color:var(--green)}.err{color:var(--red)}
+.bars .bar{display:grid;grid-template-columns:200px 1fr 110px;gap:10px;align-items:center;padding:5px 0;cursor:pointer}
+.bars .bar:hover .lab{color:var(--blue)}
+.bars .lab{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .track{height:14px;position:relative}
+.bars .fill{height:14px;background:#2a78d6;border-radius:0 4px 4px 0}
+.bars .val{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.heat{border-collapse:separate;border-spacing:2px;font-size:12.5px;background:transparent}
+.heat th{background:transparent;border:0;font-size:12px;padding:4px;white-space:normal;vertical-align:bottom;text-align:center;max-width:90px}
+.heat td{border:0;text-align:center;padding:6px 4px;border-radius:4px;font-variant-numeric:tabular-nums;min-width:62px}
+.heat td.rh{text-align:left;font-weight:600;color:var(--ink);background:transparent;min-width:52px}
+.legend{display:flex;gap:2px;align-items:center;font-size:12px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:26px;height:10px}
+.res{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:8px;background:#fff}
+.res h4{margin:4px 0;font-size:15px}
+.reason{font-size:13.5px;margin:2px 0}
+.reason b{font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(15,25,45,.45);display:none;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto;z-index:9}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:14px;max-width:1000px;width:100%;padding:20px 24px}
+.ai{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;font-size:14px}
+.loading{position:fixed;inset:0;background:rgba(244,246,250,.92);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--navy);z-index:20}
+.insight{background:#eef4fc;border-left:4px solid var(--blue);border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:14.5px}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:8px 0}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 30px;font-size:12.5px;color:var(--sub)}
+@media (max-width:900px){.grid2,.grid2b{grid-template-columns:1fr}.bars .bar{grid-template-columns:120px 1fr 80px}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading">전국 사업 데이터를 분석하는 중…</div>
+<header>
+  <h1>정부·지자체 사업 확인하기 <span class="ver">v2 전국판</span><span class="mock">모의데이터</span></h1>
+  <div class="sub">중앙부처·17개 시도·226개 시군구·공공기관 사업을 모아 중복사업을 찾고, 예산안을 편성 전에 점검합니다</div>
+  <nav id="nav">
+    <button data-t="dash" class="on">전국 현황</button>
+    <button data-t="budget" class="key">예산안 중복 분석</button>
+    <button data-t="search">사업 찾아보기</button>
+    <button data-t="new">새 사업 중복 확인</button>
+    <button data-t="cluster">유사사업군</button>
+    <button data-t="pairs">중앙-지방 중복 목록</button>
+    <button data-t="sunset">일몰 신호</button>
+    <button data-t="data">데이터·AI 설정</button>
+  </nav>
+</header>
+<main>
+<!-- 전국 현황 -->
+<section id="t-dash" class="on">
+  <div class="insight" id="d-insight"></div>
+  <div class="stats" id="d-stats"></div>
+  <div class="grid2b">
+    <div class="card"><h3>전국 공통 현금·바우처성 사업 상위 12개</h3><p class="note" style="margin-top:-6px">같은 성격의 사업을 각자 시행하는 시·군·구 수(전체 226곳). 막대를 누르면 사업군 상세로 이동합니다.</p><div class="bars" id="d-bars"></div></div>
+    <div class="card"><h3>중앙-지방 중복 의심 규모(분야별)</h3><p class="note" style="margin-top:-6px">국가·광역 사업과 「통폐합 검토」로 판정된 지자체 사업의 예산 합계</p><div class="bars" id="d-fbars"></div></div>
+  </div>
+  <div class="card" style="overflow:auto"><h3>시도별 시행률 — 주요 현금·바우처성 사업군</h3><p class="note" style="margin-top:-6px">칸의 값 = 그 시도의 시·군·구 중 해당 유형 사업을 시행하는 비율(%). 세종·제주는 기초자치단체가 없어 제외.</p><div id="d-heat"></div><div class="legend" id="d-legend"></div></div>
+</section>
+
+<!-- 예산안 중복 분석 -->
+<section id="t-budget">
+  <h2 class="t">예산안 중복 분석</h2>
+  <p class="lead">예산안(사업 목록)을 넣으면 사업마다 ① 국가·광역 유사사업 ② 예산안 안의 부서 간 유사사업 ③ 기존 자체사업과의 중복(신규) ④ 급격한 증액 ⑤ 기존 사업의 일몰 신호를 확인해 「조정 필요 / 검토 / 적정」으로 나눕니다.</p>
+  <div class="card">
+    <div class="row">
+      <div><label>우리 기관</label><div class="row" style="gap:6px"><select id="b-type"><option>기초</option><option>광역</option></select><select id="b-sido"></select><input type="text" id="b-org" value="경기 구리시" style="width:160px"></div></div>
+      <div style="flex:1"></div>
+      <button class="btn" id="b-sample">모의 예산안 불러오기(구리시 2027)</button>
+      <label class="btn" style="margin:0;font-weight:500;color:var(--ink)">예산안 CSV 올리기<input type="file" id="b-file" accept=".csv,text/csv" hidden></label>
+      <button class="btn sm" id="b-tpl">예산안 양식</button>
+      <button class="btn pri" id="b-go">분석하기</button>
+    </div>
+    <p class="note" id="b-msg" style="margin:8px 0 0">예산안 열: 부서, 사업명, 구분(신규/계속), 목적, 지원대상, 지원내용, 요구액(백만원), 전년예산(백만원). 열 이름이 조금 달라도 자동으로 맞춥니다.</p>
+  </div>
+  <div id="b-out"></div>
+</section>
+
+<!-- 사업 찾아보기 -->
+<section id="t-search">
+  <div class="card">
+    <div class="row">
+      <input type="text" id="s-q" class="w100" style="flex:1;font-size:16px;padding:11px 14px" placeholder="예: 청년 월세, 어르신 스마트폰, 농민수당, 반려견 등록">
+      <button class="btn pri" id="s-go">검색</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <select id="s-type"><option value="">기관구분 전체</option><option>국가</option><option>공공기관</option><option>광역</option><option>기초</option></select>
+      <select id="s-sido"></select><select id="s-sgg"></select><select id="s-field"></select>
+      <span class="note" id="s-cnt"></span>
+    </div>
+  </div>
+  <div class="card tablewrap"><table id="s-table"></table></div>
+  <div class="pager" id="s-pager"></div>
+</section>
+
+<!-- 새 사업 중복 확인 -->
+<section id="t-new">
+  <p class="lead">구상 중인 사업을 적으면 전국의 비슷한 사업을 찾아 우리 기관 기준으로 판정합니다. 다른 시·도의 같은 단계 사업은 중복이 아니라 「타 지역 사례」로 구분합니다.</p>
+  <div class="card">
+    <div class="grid2">
+      <div><label>사업명(가칭)</label><input type="text" id="q-name" class="w100" placeholder="예: 청년 면접 정장 무료 대여"></div>
+      <div><label>우리 기관</label><div class="row" style="gap:6px;flex-wrap:nowrap"><select id="q-type"><option>기초</option><option>광역</option><option>국가</option><option>공공기관</option></select><select id="q-sido"></select><input type="text" id="q-org" value="경기 구리시" style="flex:1"></div></div>
+      <div><label>목적</label><textarea id="q-purpose"></textarea></div>
+      <div><label>지원대상</label><textarea id="q-target"></textarea></div>
+    </div>
+    <div style="margin-top:10px"><label>지원내용</label><textarea id="q-content"></textarea></div>
+    <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" id="q-ex">예시 넣기</button><button class="btn pri" id="q-go">비슷한 사업 찾기</button></div>
+  </div>
+  <div id="q-out"></div>
+</section>
+
+<!-- 유사사업군 -->
+<section id="t-cluster">
+  <p class="lead">전국의 사업을 성격이 같은 것끼리 묶었습니다. 많은 지자체가 각자 하는 현금·바우처성 사업은 국가 표준화 후보, 국가 사업과 겹치는 군은 중앙-지방 역할 조정 대상입니다.</p>
+  <div class="card tablewrap"><table id="c-table"></table></div>
+  <div id="c-detail"></div>
+</section>
+
+<!-- 중앙-지방 중복 목록 -->
+<section id="t-pairs">
+  <p class="lead">같은 주민을 대상으로 상·하위 기관이 각각 하는 사업 쌍입니다(국가·공공기관 ↔ 지자체, 광역 ↔ 같은 시도의 시·군·구). 다른 지역끼리의 비슷한 사업은 제외했습니다.</p>
+  <div class="row" style="margin-bottom:10px">
+    <select id="p-sido"></select><input type="text" id="p-org" placeholder="기관명 포함(예: 구리)" style="width:200px">
+    <select id="p-v"><option value="통폐합 검토">통폐합 검토</option><option value="">통폐합+연계</option></select>
+    <button class="btn sm" id="p-csv">CSV 내려받기</button><span class="note" id="p-cnt"></span>
+  </div>
+  <div class="stats" id="p-stats"></div>
+  <div class="card tablewrap"><table id="p-table"></table></div>
+  <div class="pager" id="p-pager"></div>
+</section>
+
+<!-- 일몰 신호 -->
+<section id="t-sunset">
+  <p class="lead">집행률·성과지표·연장 횟수·존속기한·상위기관 유사사업으로 사업마다 신호를 붙입니다. 신호 3개 이상은 「일몰 검토」입니다.</p>
+  <div class="row" style="margin-bottom:10px"><select id="u-sido"></select><input type="text" id="u-org" placeholder="기관명 포함(예: 구리)" value="구리" style="width:200px">
+    <label class="chk"><input type="checkbox" id="u-only" checked>신호 있는 사업만</label><button class="btn sm" id="u-csv">CSV 내려받기</button></div>
+  <div class="stats" id="u-stats"></div>
+  <div class="card tablewrap"><table id="u-table"></table></div>
+  <div class="pager" id="u-pager"></div>
+</section>
+
+<!-- 데이터·AI 설정 -->
+<section id="t-data">
+  <div class="card">
+    <h3>사업 데이터</h3>
+    <p class="note" id="x-info"></p>
+    <div class="row">
+      <label class="btn" style="margin:0;font-weight:500;color:var(--ink)">CSV·JSON 올리기<input type="file" id="x-file" accept=".csv,.json,text/csv,application/json" hidden></label>
+      <label class="chk"><input type="checkbox" id="x-append">기존 데이터에 추가</label>
+      <button class="btn sm" id="x-tpl">표준 양식</button><button class="btn sm" id="x-cur">현재 데이터 내려받기</button><button class="btn sm" id="x-reset">모의데이터로 되돌리기</button>
+    </div>
+    <p class="note" id="x-msg"></p>
+    <table style="margin-top:8px">
+      <tr><th>연계 대상 공개자료</th><th>가져오는 방법</th><th>채워지는 항목</th></tr>
+      <tr><td>행정안전부 「대한민국 공공서비스(혜택) 정보」(보조금24, 공공데이터포털)</td><td>API 응답 JSON 또는 CSV를 그대로 올리기. 서비스명·소관기관명·소관기관유형·서비스목적요약·지원대상·지원내용·서비스분야 열을 자동 인식</td><td>중앙·광역·기초·공공기관 사업 목록(예산 없음)</td></tr>
+      <tr><td>지방재정365 세출 세부사업 / 기관 예산서</td><td>CSV로 내려받아 올리기(자치단체명·세부사업명·예산액 열 자동 인식, 천원 단위면 열 이름에 '천원' 포함 시 환산)</td><td>예산·사업기간</td></tr>
+      <tr><td>지방보조사업 운용평가·성과보고서(기관 내부)</td><td>집행률·성과달성·연장횟수 열을 추가한 CSV</td><td>일몰 신호</td></tr>
+    </table>
+    <p class="note">원본 파일은 읽기만 하고 바꾸지 않습니다. 개인정보·비공개 예산은 넣지 마세요.</p>
+  </div>
+  <div class="card">
+    <h3>AI 비교의견 연결(선택)</h3>
+    <p class="note">검색·판정·예산안 분석은 AI 없이 동작합니다. OpenAI 호환 API를 연결하면 비교 의견과 검토의견서를 문장으로 써 줍니다. 주소·모델명만 바꾸면 교체됩니다.</p>
+    <div class="grid2">
+      <div><label>API 주소(Base URL)</label><input type="text" id="ai-url" class="w100" placeholder="예: http://localhost:11434/v1"></div>
+      <div><label>모델명</label><input type="text" id="ai-model" class="w100" placeholder="예: exaone3.5, gemma3"></div>
+      <div><label>API 키(필요 시, 화면에만 보관)</label><input type="password" id="ai-key" class="w100"></div>
+      <div><label>빠른 설정</label><select id="ai-preset" class="w100"><option value="">선택…</option><option value="ollama">로컬 Ollama</option><option value="vllm">사내 vLLM 서버</option><option value="none">AI 사용 안 함(규칙 기반)</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="ai-test">연결 테스트</button><span class="note" id="ai-msg">현재: 규칙 기반 의견(AI 미연결)</span></div>
+  </div>
+</section>
+</main>
+<footer>사업·예산·집행률은 실제 행정구역 이름에 붙인 시연용 가상 데이터이며 실제 사업과 무관합니다. 판정은 문장 유사도 기반 참고자료이고, 지자체 사업이 국가 사업을 보완하는 경우가 많으므로 최종 판단은 담당자·심의위원회가 합니다.</footer>
+
+<div class="modal" id="modal"><div class="box">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px" id="m-title"></h2><button class="btn sm" id="m-close">닫기</button></div>
+  <div id="m-body"></div>
+</div></div>
+
+<script>
+// ===== 모의데이터 생성기(가상) =====
+// 실제 행정구역 이름에 가상의 사업·예산·집행률을 붙인 시연용 데이터입니다. 실제 사업과 무관합니다.
+const REGIONS = {
+ "서울":["종로구","중구","용산구","성동구","광진구","동대문구","중랑구","성북구","강북구","도봉구","노원구","은평구","서대문구","마포구","양천구","강서구","구로구","금천구","영등포구","동작구","관악구","서초구","강남구","송파구","강동구"],
+ "부산":["중구","서구","동구","영도구","부산진구","동래구","남구","북구","해운대구","사하구","금정구","강서구","연제구","수영구","사상구","기장군"],
+ "대구":["중구","동구","서구","남구","북구","수성구","달서구","달성군","군위군"],
+ "인천":["중구","동구","미추홀구","연수구","남동구","부평구","계양구","서구","강화군","옹진군"],
+ "광주":["동구","서구","남구","북구","광산구"],
+ "대전":["동구","중구","서구","유성구","대덕구"],
+ "울산":["중구","남구","동구","북구","울주군"],
+ "세종":[],
+ "경기":["수원시","성남시","의정부시","안양시","부천시","광명시","평택시","동두천시","안산시","고양시","과천시","구리시","남양주시","오산시","시흥시","군포시","의왕시","하남시","용인시","파주시","이천시","안성시","김포시","화성시","광주시","양주시","포천시","여주시","연천군","가평군","양평군"],
+ "강원":["춘천시","원주시","강릉시","동해시","태백시","속초시","삼척시","홍천군","횡성군","영월군","평창군","정선군","철원군","화천군","양구군","인제군","고성군","양양군"],
+ "충북":["청주시","충주시","제천시","보은군","옥천군","영동군","증평군","진천군","괴산군","음성군","단양군"],
+ "충남":["천안시","공주시","보령시","아산시","서산시","논산시","계룡시","당진시","금산군","부여군","서천군","청양군","홍성군","예산군","태안군"],
+ "전북":["전주시","군산시","익산시","정읍시","남원시","김제시","완주군","진안군","무주군","장수군","임실군","순창군","고창군","부안군"],
+ "전남":["목포시","여수시","순천시","나주시","광양시","담양군","곡성군","구례군","고흥군","보성군","화순군","장흥군","강진군","해남군","영암군","무안군","함평군","영광군","장성군","완도군","진도군","신안군"],
+ "경북":["포항시","경주시","김천시","안동시","구미시","영주시","영천시","상주시","문경시","경산시","의성군","청송군","영양군","영덕군","청도군","고령군","성주군","칠곡군","예천군","봉화군","울진군","울릉군"],
+ "경남":["창원시","진주시","통영시","사천시","김해시","밀양시","거제시","양산시","의령군","함안군","창녕군","고성군","남해군","하동군","산청군","함양군","거창군","합천군"],
+ "제주":[]
+};
+const SIDO_FULL = {"서울":"서울특별시","부산":"부산광역시","대구":"대구광역시","인천":"인천광역시","광주":"광주광역시","대전":"대전광역시","울산":"울산광역시","세종":"세종특별자치시","경기":"경기도","강원":"강원특별자치도","충북":"충청북도","충남":"충청남도","전북":"전북특별자치도","전남":"전라남도","경북":"경상북도","경남":"경상남도","제주":"제주특별자치도"};
+
+// 사업 유형 틀: k(키), f(분야), n(사업명 후보), p(목적), t(대상), c(지원내용), b(기초 예산 범위, 백만원), pr(시/구 확률), pg(군 확률), nat(국가 대응 사업 키)
+const TEMPLATES = [
+ {k:"rent",f:"주거",n:["청년 월세 지원","청년 주거비 지원","청년 월세 보탬","청년 희망 월세"],p:"청년 주거비 부담 완화",t:"{R} 거주 무주택 청년(19~39세) 월세 거주자",c:"월세 월 {a}만원 {m}개월 현금 지원",a:[5,10,15,20],b:[150,1800],pr:.45,pg:.2},
+ {k:"birth",f:"출산·양육",n:["출산장려금","출산축하금","출생축하금","출산지원금"],p:"출산 장려",t:"{R} 출산 가정",c:"첫째 {a}만원, 둘째 이상 {a2}만원 현금 지원",a:[30,50,100,200],b:[300,3000],pr:.75,pg:.95},
+ {k:"postnatal",f:"출산·양육",n:["산후조리비 지원","산후조리 비용 지원","산모 건강회복 지원금"],p:"산모 산후조리 부담 경감",t:"{R} 출산 가정",c:"출생아 1인당 산후조리비 {a}만원 지원",a:[30,50,100],b:[100,1200],pr:.35,pg:.4},
+ {k:"digital",f:"디지털",n:["어르신 스마트폰 교실","시니어 디지털 교육","노인 스마트폰 활용교육","찾아가는 디지털 배움교실"],p:"어르신 디지털 격차 해소",t:"{R} 65세 이상 어르신",c:"복지관·경로당 스마트폰·키오스크 활용 교육",a:[0],b:[40,400],pr:.55,pg:.45},
+ {k:"petchip",f:"반려동물",n:["반려견 내장칩 등록비 지원","동물등록 지원","반려동물 마이크로칩 지원"],p:"동물등록률 제고 및 유기 예방",t:"{R} 반려견 보호자",c:"내장형 마이크로칩 등록비 {a}만원 지원",a:[1,2],b:[10,80],pr:.45,pg:.35},
+ {k:"single",f:"안전",n:["1인가구 안심장비 지원","여성 1인가구 안심홈세트","안심귀가 홈세트 지원"],p:"1인가구 주거 안전 강화",t:"{R} 1인가구(여성·고령자 우선)",c:"스마트 초인종·문열림센서·보조키 설치",a:[0],b:[50,400],pr:.35,pg:.05},
+ {k:"market",f:"소상공인",n:["전통시장 온라인 입점 지원","소상공인 온라인 판로 지원","전통시장 라이브커머스 지원"],p:"소상공인 온라인 매출 확대",t:"{R} 소상공인·전통시장 상인",c:"온라인 쇼핑몰 입점·상세페이지·라이브커머스 제작 지원",a:[0],b:[50,500],pr:.4,pg:.3},
+ {k:"delivery",f:"소상공인",n:["소상공인 배달앱 수수료 지원","배달 중개수수료 환급","공공배달앱 이용 지원"],p:"소상공인 경영비용 경감",t:"{R} 연매출 3억 이하 소상공인",c:"배달앱 중개수수료 연 최대 {a}만원 환급",a:[20,30,50],b:[100,900],pr:.25,pg:.05},
+ {k:"solar",f:"환경",n:["가정용 미니태양광 보급","베란다형 태양광 설치 지원","주택 태양광 설치 보조"],p:"가정 재생에너지 보급",t:"{R} 단독·공동주택 거주 가구",c:"주택·베란다형 태양광 설치비 자부담 외 지원",a:[0],b:[60,600],pr:.35,pg:.3},
+ {k:"interview",f:"일자리",n:["청년 면접수당","청년 구직활동 지원금","청년 취업 응원금","면접 정장 무료 대여"],p:"청년 구직 비용 부담 완화",t:"{R} 거주 미취업 청년(19~39세)",c:"면접 1회당 {a}만원, 연 최대 {m}회 지원",a:[3,5,10],b:[50,500],pr:.35,pg:.15},
+ {k:"license",f:"일자리",n:["청년 자격증 응시료 지원","청년 어학·자격시험 응시료 지원"],p:"청년 취업 역량 강화",t:"{R} 거주 미취업 청년(19~39세)",c:"국가기술자격·어학시험 응시료 연 최대 {a}만원",a:[10,20,30],b:[40,400],pr:.4,pg:.2},
+ {k:"longevity",f:"노인",n:["장수수당","어르신 장수축하금","효도수당"],p:"어르신 생활 안정과 장수 축하",t:"{R} 거주 85세 이상 어르신",c:"월 {a}만원 현금 지급",a:[2,3,5],b:[100,1500],pr:.2,pg:.55},
+ {k:"barber",f:"노인",n:["어르신 이·미용권 지원","저소득 어르신 이미용 서비스"],p:"어르신 위생·생활 지원",t:"{R} 저소득 65세 이상 어르신",c:"이·미용권 월 {a}만원 상당 지급",a:[1,2],b:[20,200],pr:.2,pg:.45},
+ {k:"farmer",f:"농업",n:["농민수당","농업인 공익수당","농어민 기본소득"],p:"농업의 공익적 가치 보상",t:"{R} 거주 농업경영체 등록 농업인",c:"농가당 연 {a}만원 지역화폐 지급",a:[60,80,100],b:[1000,8000],pr:.15,pg:.75},
+ {k:"returnfarm",f:"농업",n:["귀농귀촌 정착지원금","귀농인 정착 지원","귀농귀촌 주택 수리비 지원"],p:"귀농귀촌인 정착 유도",t:"{R} 전입 귀농·귀촌 가구",c:"가구당 정착지원금 {a}만원·주택 수리비 지원",a:[300,500,1000],b:[100,1000],pr:.1,pg:.6},
+ {k:"startup",f:"창업",n:["청년 창업공간 임대료 지원","청년창업 지원센터 입주 지원"],p:"청년 창업 초기 비용 경감",t:"{R} 창업 3년 이내 청년 창업자",c:"창업공간 임대료 월 {a}만원 지원",a:[30,50],b:[100,800],pr:.3,pg:.1},
+ {k:"parking",f:"교통",n:["거주자 공유주차 지원","부설주차장 개방 지원"],p:"주택가 주차난 해소",t:"{R} 주택가 거주자",c:"학교·교회·상가 부설주차장 야간 개방 시설개선비 지원",a:[0],b:[100,600],pr:.3,pg:.02},
+ {k:"bus",f:"교통",n:["청년 대중교통비 환급","청소년 버스비 지원","어르신 버스비 지원"],p:"대중교통 이용 부담 경감",t:"{R} 청년·청소년·어르신",c:"대중교통 이용요금 {a}% 환급",a:[20,30,50],b:[300,3000],pr:.3,pg:.2},
+ {k:"childcare",f:"돌봄",n:["다함께 돌봄센터 운영","초등 방과후 돌봄센터","아이 키움센터 운영"],p:"초등 방과후 돌봄 공백 해소",t:"{R} 초등학생",c:"방과후 돌봄 공간 운영, 간식·프로그램 제공",a:[0],b:[200,1500],pr:.5,pg:.35},
+ {k:"slate",f:"환경",n:["슬레이트 지붕 철거 지원","노후 슬레이트 처리 지원"],p:"석면 피해 예방",t:"{R} 슬레이트 지붕 주택 소유자",c:"주택 슬레이트 철거·처리비 동당 최대 {a}만원",a:[350,700],b:[50,700],pr:.15,pg:.5},
+ {k:"multichild",f:"출산·양육",n:["다자녀 가정 상하수도요금 감면","다자녀 공영주차장 요금 감면"],p:"다자녀 가정 생활비 경감",t:"{R} 18세 이하 자녀 3명 이상 가정",c:"상하수도·공영주차장 요금 {a}% 감면",a:[30,50],b:[30,300],pr:.35,pg:.25},
+];
+// 중앙부처·공공기관 사업(대응 사업 키 포함)
+const NATIONAL = [
+ ["국가","국토교통부","rent","청년 월세 지원","주거","저소득 청년 주거비 부담 완화","무주택 청년(19~34세), 부모와 따로 사는 저소득 청년","월세 월 최대 20만원 12개월 현금 지원",120000],
+ ["국가","보건복지부","birth","첫만남이용권","출산·양육","출생 초기 양육비 부담 경감","출생아 전원 출산 가정","출생아 1인당 200만원 이상 바우처 지원",500000],
+ ["국가","보건복지부","postnatal","산모·신생아 건강관리 지원","출산·양육","산모 산후 회복과 신생아 돌봄","출산 가정(소득 기준)","건강관리사 가정 방문 서비스 바우처",150000],
+ ["국가","과학기술정보통신부","digital","디지털 배움터","디지털","국민 디지털 역량 강화","고령층 등 디지털 취약계층 어르신","스마트폰·키오스크 활용 교육, 강사 파견",70000],
+ ["국가","농림축산식품부","petchip","반려동물 등록 지원","반려동물","반려동물 유기 예방","반려견 보호자","내장형 동물등록 칩 시술비 지원",3000],
+ ["국가","행정안전부","single","생활안전 취약가구 안전장비 지원","안전","취약가구 주거 안전 확보","고령자·1인가구 등 안전 취약가구","문열림센서·보조키 등 안전장비 설치",8000],
+ ["공공기관","소상공인시장진흥공단","market","소상공인 온라인 판로 지원","소상공인","소상공인 온라인 진출","소상공인·전통시장 상인","온라인몰 입점·라이브커머스 제작 지원",30000],
+ ["국가","중소벤처기업부","delivery","소상공인 배달·택배비 지원","소상공인","소상공인 경영비용 경감","연매출 기준 이하 소상공인","배달·택배비 연 최대 30만원 지원",200000],
+ ["국가","기후에너지환경부","solar","주택 태양광 보급 지원","환경","재생에너지 보급 확대","단독·공동주택 거주 가구","주택 태양광 설치비 일부 지원",50000],
+ ["국가","고용노동부","interview","국민취업지원제도 구직촉진수당","일자리","청년 구직활동 지원","저소득 미취업 청년(18~34세)","구직촉진수당 월 50만원 6개월, 취업지원서비스",900000],
+ ["공공기관","한국산업인력공단","license","국가기술자격 응시료 감면","일자리","취약계층 자격 취득 지원","기초생활수급자·차상위, 취업준비 청년 일부","국가기술자격 응시료 50~100% 감면",6000],
+ ["국가","보건복지부","longevity","기초연금","노인","노인 소득 보장","65세 이상 소득하위 70% 어르신","월 30만원대 기초연금 지급",22000000],
+ ["국가","농림축산식품부","farmer","공익직불제","농업","농업의 공익적 가치 보상","농업경영체 등록 농업인","면적·소농 직불금 지급",3000000],
+ ["국가","농림축산식품부","returnfarm","귀농 농업창업 및 주택구입 지원","농업","귀농인 정착 지원","귀농 가구","농업창업·주택구입 저리 융자",150000],
+ ["국가","중소벤처기업부","startup","청년 창업 공간 지원","창업","청년 창업 활성화","창업 초기 청년 창업자","창업공간·사업화 자금 지원",100000],
+ ["국가","국토교통부","bus","K-패스 대중교통비 환급","교통","대중교통 이용 부담 경감","대중교통 이용 국민(청년·저소득 우대)","대중교통 이용요금 20~53% 환급",300000],
+ ["국가","교육부","childcare","늘봄학교","돌봄","초등 방과후 돌봄 공백 해소","초등학생","방과후 돌봄·프로그램 제공",800000],
+ ["국가","기후에너지환경부","slate","슬레이트 처리 지원","환경","석면 피해 예방","슬레이트 지붕 주택 소유자","주택 슬레이트 철거·처리비 지원",40000],
+];
+// 지역 고유 사업(중복 아님): 사업명에 지역명이 들어감
+const UNIQUE = [["도시기반","{R} 노후 생활도로 재포장","노후 도로 안전 확보","주민","노후 이면도로 아스팔트 재포장",[300,3000]],
+ ["문화","{R} 대표 지역축제 개최","지역 관광 활성화","주민 및 관광객","지역 대표 축제 개최·운영",[200,1500]],
+ ["도시기반","{R} 하천 산책로 정비","하천변 보행환경 개선","주민","하천 산책로 포장·조명 개선",[300,2500]],
+ ["문화","{R} 공공도서관 운영","독서문화 진흥","주민","공공도서관 운영·장서 확충",[300,2000]]];
+
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function pick(r, a) { return a[Math.floor(r() * a.length)]; }
+function genExec(r, weak) { const base = weak ? 55 + r() * 20 : 80 + r() * 18; return [0, 1, 2].map(i => Math.max(30, Math.min(100, Math.round(base - i * (weak ? 6 : 1) + (r() * 6 - 3))))); }
+function generateProjects(seed = 20261121) {
+  const r = rng(seed), out = [];
+  const row = (type, org, sido, sigungu, k, name, field, purpose, target, content, budget, weak, start) => {
+    const end = r() < .5 ? "" : String(2025 + Math.floor(r() * 3));
+    out.push({ type, org, sido, sigungu, key: k, name, field, purpose, target, content, budget: Math.round(budget), start: start || 2015 + Math.floor(r() * 10), end,
+      exec: genExec(r, weak), perf: [0, 1, 2].map(i => weak ? (i === 0 ? r() < .6 : r() < .25) : r() < .9), ext: weak && r() < .5 ? 2 : (r() < .15 ? 1 : 0) });
+  };
+  for (const n of NATIONAL) row(n[0], n[1], "", "", n[2], n[3], n[4], n[5], n[6], n[7], n[8], false, 2015 + Math.floor(r() * 9));
+  for (const [sd, list] of Object.entries(REGIONS)) {
+    const full = SIDO_FULL[sd];
+    // 광역 사업: 유형 일부를 광역 단위로
+    for (const t of TEMPLATES) if (r() < .3) {
+      const a = pick(r, t.a); row("광역", full, sd, "", t.k, sd + " " + pick(r, t.n), t.f, t.p, t.t.replace("{R}", full.replace(/특별자치도|특별자치시|광역시|특별시/, "") + " "), t.c.replace("{a}", a).replace("{a2}", a * 2).replace("{m}", 6), (t.b[0] + r() * (t.b[1] - t.b[0])) * 8, r() < .25);
+    }
+    const units = list.length ? list : [""];
+    for (const sg of units) {
+      const org = sg ? `${sd} ${sg}` : full, gun = /군$/.test(sg), tp = sg ? "기초" : "광역";
+      const R = sg || full;
+      if (org === "경기 구리시") { // 시연 기관: 예산안의 계속사업을 기존 사업으로 등록
+        const WEAK = /응원금|키오스크|온라인 입점|안심장비|미니태양광|내장칩/;
+        for (const b of SAMPLE_BUDGET) if (b[2] === "계속") row(tp, org, sd, sg, "own", b[1].replace("확대", "").trim(), b[8], b[3], b[4], b[5], b[7], WEAK.test(b[1]), 2018 + Math.floor(r() * 6));
+        continue;
+      }
+      for (const t of TEMPLATES) if (r() < (gun ? t.pg : t.pr) * (/구$/.test(sg) && /farmer|returnfarm|slate/.test(t.k) ? 0.08 : 1)) {
+        const a = pick(r, t.a);
+        row(tp, org, sd, sg, t.k, pick(r, t.n), t.f, t.p, t.t.replace("{R}", R), t.c.replace("{a}", a).replace("{a2}", a * 2).replace("{m}", 3 + Math.floor(r() * 9)), t.b[0] + r() * (t.b[1] - t.b[0]), r() < .3);
+      }
+      for (const u of UNIQUE) if (r() < .5) row(tp, org, sd, sg, "u", u[1].replace("{R}", R), u[0], u[2], R + " " + u[3], u[4], u[5][0] + r() * (u[5][1] - u[5][0]), r() < .15);
+    }
+  }
+  return out;
+}
+
+// 예산안 모의 예시: 경기 구리시 2027년도 예산안(가상)
+const SAMPLE_BUDGET = [
+ ["청년정책과","청년 월세 지원","계속","청년 주거비 부담 완화","구리시 거주 무주택 청년(19~39세) 월세 거주자","월세 월 10만원 12개월 현금 지원",950,900,"주거"],
+ ["청년정책과","청년 취업 응원금 확대","계속","청년 구직 비용 부담 완화","구리시 거주 미취업 청년(19~39세)","면접 1회당 5만원, 연 최대 5회 지원",420,300,"일자리"],
+ ["일자리정책과","청년 면접 정장 무료 대여","신규","청년 구직 비용 부담 완화","구리시 거주 미취업 청년(19~39세)","면접용 정장 무료 대여 및 면접 교통비 지원",150,0,"일자리"],
+ ["일자리정책과","청년 자격증 응시료 지원","계속","청년 취업 역량 강화","구리시 거주 미취업 청년(19~39세)","국가기술자격·어학시험 응시료 연 최대 10만원",260,250,"일자리"],
+ ["노인장애인과","시니어 디지털 교육","계속","어르신 디지털 격차 해소","구리시 65세 이상 어르신","복지관 스마트폰·키오스크 활용 교육",190,180,"디지털"],
+ ["정보통신과","키오스크 체험존 운영","계속","무인단말 이용 불편 해소","구리시 어르신 등 디지털 취약계층","주민센터 키오스크 체험기기 설치 및 사용 교육",130,120,"디지털"],
+ ["가족정책과","출산축하금","계속","출산 장려","구리시 출산 가정","첫째 50만원, 둘째 이상 100만원 현금 지원",2600,2500,"출산·양육"],
+ ["가족정책과","산후조리비 추가 지원","계속","산모 산후조리 부담 경감","구리시 출산 가정","출생아 1인당 산후조리비 30만원 지원",470,450,"출산·양육"],
+ ["보건소","산모 건강회복 지원금","신규","산모 산후 회복 지원","구리시 출산 가정","출산 후 산모 회복비 30만원 지원",300,0,"출산·양육"],
+ ["축산과","반려견 내장칩 등록비 지원","계속","동물등록률 제고","구리시 반려견 보호자","내장형 마이크로칩 등록비 1만원 지원",45,40,"반려동물"],
+ ["안전총괄과","1인가구 안심장비 지원","계속","1인가구 주거 안전 강화","구리시 1인가구(여성·고령자 우선)","스마트 초인종·문열림센서·보조키 설치",160,150,"안전"],
+ ["지역경제과","전통시장 온라인 입점 지원","계속","전통시장 매출 증대","구리시 전통시장 상인","온라인 쇼핑몰 입점·상세페이지 제작 지원",210,200,"소상공인"],
+ ["지역경제과","소상공인 배달앱 수수료 지원","계속","소상공인 경영비용 경감","구리시 연매출 3억 이하 소상공인","배달앱 중개수수료 연 최대 30만원 환급",900,600,"소상공인"],
+ ["기후에너지과","가정용 미니태양광 보급","계속","가정 에너지 자립","구리시 공동주택 거주 가구","베란다형 미니태양광 설치비 지원",260,250,"환경"],
+ ["교통행정과","청소년 버스비 지원","신규","대중교통 이용 부담 경감","구리시 청소년(13~18세)","시내버스 요금 50% 환급",800,0,"교통"],
+ ["교통행정과","거주자 공유주차 지원","계속","주택가 주차난 해소","구리시 주택가 거주자","부설주차장 야간 개방 시설개선비 지원",360,350,"교통"],
+ ["아동보육과","아이 키움센터 운영","계속","초등 방과후 돌봄","구리시 초등학생","방과후 돌봄 공간 운영, 간식·프로그램 제공",950,900,"돌봄"],
+ ["문화예술과","구리 유채꽃 축제","계속","지역 관광 활성화","시민 및 관광객","한강시민공원 유채꽃 축제 개최",720,700,"문화"],
+ ["도로과","노후 생활도로 재포장","계속","노후 도로 안전 확보","시민","노후 이면도로 아스팔트 재포장",2300,2200,"도시기반"],
+ ["하천과","왕숙천 산책로 정비","계속","하천변 보행환경 개선","시민","왕숙천 산책로 포장 및 조명 개선",1900,1800,"도시기반"],
+];
+const FIELDS = ["기관구분","기관명","시도","시군구","사업명","분야","목적","지원대상","지원내용","예산(백만원)","시작연도","존속기한","집행률","성과달성","연장횟수"];
+const BUDGET_FIELDS = ["부서","사업명","구분","목적","지원대상","지원내용","요구액(백만원)","전년예산(백만원)"];
+if (typeof module !== "undefined") module.exports = { generateProjects, SAMPLE_BUDGET, REGIONS, SIDO_FULL, FIELDS, BUDGET_FIELDS };
+
+// ===== 유사도 엔진 v2 (모델 없이 동작, 전국 규모) =====
+const STOP = new Set(["지원","사업","및","등","위한","대상","운영","제공","통한","관련","추진","실시","시행","확대","강화","개선","1인당","연","월","최대","이상","이하","거주","주민","시민","지급","현금"]);
+const SYN = [[/(노인|고령층|고령자|시니어|어르신)/g,"어르신"],[/(반려견|반려묘)/g,"반려동물"],[/의료비/g,"진료비"],[/(취업준비생|구직자|미취업자)/g,"미취업"],[/(응시료|응시비)/g,"응시료"],[/(월세|임차료)/g,"월세"],[/(출생|출산)/g,"출산"],[/(축하금|장려금|지원금)/g,"지원금"],[/(마이크로칩|내장칩|동물등록 칩)/g,"내장칩"],[/(버스비|교통비|대중교통비)/g,"교통비"],[/(농민|농업인|농어민)/g,"농업인"]];
+const W = { name: 2.0, purpose: 1.0, target: 1.5, content: 1.5 };
+const TH = { self: 0.30, merge: 0.40, mergeTarget: 0.25, link: 0.26, ref: 0.15, cluster: 0.45 };
+
+function words(text) {
+  let t = String(text || ""); for (const [re, to] of SYN) t = t.replace(re, to);
+  return t.replace(/[^0-9A-Za-z가-힣\s]/g, " ").split(/\s+/)
+    .map(w => w.replace(/(은|는|이|가|을|를|의|에|에서|으로|로|과|와|도)$/, ""))
+    .filter(w => w.length >= 2 && !STOP.has(w) && !/^\d/.test(w));
+}
+function tokens(text) {
+  const out = [];
+  for (const w of words(text)) { out.push("w:" + w); if (w.length >= 3) for (let i = 0; i < w.length - 1; i++) out.push("b:" + w.slice(i, i + 2)); }
+  return out;
+}
+function tfVec(p) {
+  const v = new Map(), add = (txt, wt) => { for (const t of tokens(txt)) v.set(t, (v.get(t) || 0) + wt); };
+  add(p.name, W.name); add(p.purpose, W.purpose); add(p.target, W.target); add(p.content, W.content); return v;
+}
+function buildIndex(projects) {
+  const df = new Map();
+  const tfs = projects.map(p => { const tf = tfVec(p); for (const k of tf.keys()) df.set(k, (df.get(k) || 0) + 1); return tf; });
+  const N = projects.length, idf = k => Math.log((N + 1) / ((df.get(k) || 0) + 1)) + 1;
+  const weigh = tf => { const v = new Map(); let n = 0; for (const [k, x] of tf) { const y = x * idf(k); v.set(k, y); n += y * y; } return { v, n: Math.sqrt(n) || 1 }; };
+  const vecs = tfs.map(weigh);
+  const targetVecs = projects.map(p => { const tf = new Map(); for (const t of tokens(p.target)) tf.set(t, (tf.get(t) || 0) + 1); return weigh(tf); });
+  // 역색인: 너무 흔한 단어는 후보 생성에서 제외
+  const maxDf = Math.max(60, Math.round(N * 0.12)), post = new Map();
+  tfs.forEach((tf, i) => { for (const k of tf.keys()) if (k[0] === "w" && df.get(k) <= maxDf) { if (!post.has(k)) post.set(k, []); post.get(k).push(i); } });
+  return { projects, vecs, targetVecs, weigh, idf, post, tfs };
+}
+function cos(a, b) { let s = 0; const [x, y] = a.v.size < b.v.size ? [a, b] : [b, a]; for (const [k, v] of x.v) { const u = y.v.get(k); if (u) s += v * u; } return s / (a.n * b.n); }
+function targetVecOf(index, p) { const m = new Map(); for (const t of tokens(p.target)) m.set(t, (m.get(t) || 0) + 1); return index.weigh(m); }
+function sharedWords(a, b, idf) {
+  const A = new Set(words([a.name, a.purpose, a.target, a.content].join(" "))), B = new Set(words([b.name, b.purpose, b.target, b.content].join(" ")));
+  return [...A].filter(w => B.has(w)).sort((p, q) => idf("w:" + q) - idf("w:" + p)).slice(0, 6);
+}
+const UPPER = t => t === "국가" || t === "공공기관";
+// 두 사업의 관계: self(같은 기관) / vertical(상·하위 기관, 같은 주민을 지원) / peer(다른 지역)
+function relation(a, b) {
+  if (a.org && a.org === b.org) return "self";
+  if (UPPER(a.type) || UPPER(b.type)) return "vertical";
+  if (a.type !== b.type && (a.type === "광역" || b.type === "광역")) return a.sido && a.sido === b.sido ? "vertical" : "peer";
+  return "peer";
+}
+function verdict(score, tsim, a, b) {
+  const rel = relation(a, b);
+  if (rel === "self") return score >= TH.self ? "자체 기존사업" : null;
+  if (rel === "peer") return score >= TH.link ? "타 지역 사례" : null;
+  if (score >= TH.merge && tsim >= TH.mergeTarget) return "통폐합 검토";
+  if (score >= TH.link) return "연계 검토";
+  if (score >= TH.ref) return "참고";
+  return null;
+}
+function searchSimilar(index, q, opts = {}) {
+  const qv = index.weigh(tfVec(q)), qt = targetVecOf(index, q), res = [];
+  index.projects.forEach((p, i) => {
+    if (opts.excludeIdx === i) return;
+    if (opts.types && !opts.types.includes(p.type)) return;
+    const score = cos(qv, index.vecs[i]); if (score < TH.ref) return;
+    const tsim = q.target ? cos(qt, index.targetVecs[i]) : 0, v = verdict(score, tsim, q, p);
+    if (v && (!opts.verdicts || opts.verdicts.includes(v))) res.push({ i, p, score, tsim, verdict: v, rel: relation(q, p) });
+  });
+  res.sort((a, b) => b.score - a.score);
+  const top = res.slice(0, opts.limit || 30);
+  top.forEach(r => r.shared = sharedWords(q, r.p, index.idf));
+  return Object.assign(top, { total: res.length, all: res });
+}
+// 후보 쌍(역색인) → 엣지 목록. 큰 데이터에서도 전체 n² 비교를 피함
+function allEdges(index) {
+  const P = index.projects, edges = [];
+  for (let i = 0; i < P.length; i++) {
+    const cand = new Set();
+    for (const k of index.tfs[i].keys()) { const l = index.post.get(k); if (l) for (const j of l) if (j > i) cand.add(j); }
+    for (const j of cand) {
+      const score = cos(index.vecs[i], index.vecs[j]); if (score < TH.link) continue;
+      const rel = relation(P[i], P[j]); if (rel === "self") continue;
+      const tsim = cos(index.targetVecs[i], index.targetVecs[j]);
+      edges.push({ i, j, a: P[i], b: P[j], score, tsim, rel, verdict: verdict(score, tsim, P[i], P[j]) });
+    }
+  }
+  return edges.sort((x, y) => y.score - x.score);
+}
+// 유사사업군: 같은 분야 안에서 유사도가 높은 사업끼리 묶음(지역 무관)
+function clusters(index, edges) {
+  const P = index.projects, par = P.map((_, i) => i), f = x => par[x] === x ? x : (par[x] = f(par[x]));
+  for (const e of edges) if (e.score >= TH.cluster && e.a.field === e.b.field) par[f(e.i)] = f(e.j);
+  const g = new Map(); P.forEach((p, i) => { const r = f(i); if (!g.has(r)) g.set(r, []); g.get(r).push(i); });
+  const out = [];
+  for (const m of g.values()) {
+    if (m.length < 3) continue;
+    const ps = m.map(i => P[i]), nat = ps.filter(p => UPPER(p.type)), loc = ps.filter(p => p.type === "기초" || (p.type === "광역" && !p.sigungu));
+    const names = {}; ps.filter(p => !UPPER(p.type)).forEach(p => { const n = p.name.replace(/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주) /, "").replace(/^\S+(시|군|구|도) /, ""); names[n] = (names[n] || 0) + 1; });
+    const label = Object.entries(names).sort((a, b) => b[1] - a[1])[0]?.[0] || ps[0].name;
+    const giCount = new Set(ps.filter(p => p.type === "기초").map(p => p.org)).size;
+    const kwangCount = new Set(ps.filter(p => p.type === "광역").map(p => p.org)).size;
+    const localBudget = ps.filter(p => !UPPER(p.type)).reduce((s, p) => s + p.budget, 0);
+    const bySido = {}; ps.forEach(p => { if (p.sido) bySido[p.sido] = (bySido[p.sido] || 0) + (p.type === "기초" ? 1 : 0); });
+    const benefit = ps.filter(p => /(현금|지급|환급|수당|감면|바우처|지원금|만원|%)/.test(p.content)).length >= ps.length / 2;
+    let advice;
+    if (!benefit && !nat.length) advice = "지자체 고유 사무: 단가·성과 벤치마킹";
+    else if (nat.length && giCount >= 20) advice = "중앙-지방 역할 조정: 국가 사업과 같은 대상을 지자체가 다시 지원";
+    else if (nat.length) advice = "국가 사업과 연계·보완 관계 확인";
+    else if (giCount >= 40) advice = "국가 표준사업화 건의 후보: 많은 지자체가 각자 시행";
+    else advice = "지역 특화 사업: 성과 벤치마킹";
+    out.push({ id: out.length, label, benefit, field: ps[0].field, members: m, nat, giCount, kwangCount, localBudget, bySido, advice });
+  }
+  return out.sort((a, b) => b.giCount - a.giCount);
+}
+function sunsetSignals(index, edges, thisYear = 2026) {
+  const upper = new Map();
+  for (const e of edges) if (e.verdict === "통폐합 검토") {
+    const lv = p => UPPER(p.type) ? 3 : p.type === "광역" ? 2 : 1;
+    const [lo, hi] = lv(e.a) < lv(e.b) ? [e.i, e.b] : lv(e.b) < lv(e.a) ? [e.j, e.a] : [null, null];
+    if (lo !== null) { if (!upper.has(lo)) upper.set(lo, []); upper.get(lo).push(hi); }
+  }
+  return index.projects.map((p, i) => {
+    const f = [], ex = p.exec || [], pf = p.perf || [];
+    if (ex.length >= 2 && ex.slice(-2).every(x => x < 70)) f.push("집행률 2년 연속 70% 미만");
+    if (pf.length >= 2 && pf.slice(-2).every(x => x === false)) f.push("성과지표 2년 연속 미달");
+    if ((p.ext || 0) >= 2) f.push(`한시사업 ${p.ext}회 연장`);
+    if (p.end && Number(p.end) <= thisYear) f.push(`존속기한 도래(${p.end})`);
+    const u = upper.get(i); if (u) f.push(`상위기관 유사사업: ${[...new Set(u.map(q => q.org + " 「" + q.name + "」"))].slice(0, 2).join(", ")}`);
+    const n = f.length;
+    return { i, p, flags: f, light: n >= 3 ? "일몰 검토" : n === 2 ? "축소·통합 검토" : n === 1 ? "점검" : "유지" };
+  });
+}
+// ===== 예산안 중복 분석 =====
+// lines: {dept,name,kind,purpose,target,content,req,prev}, own: {type,org,sido}
+function analyzeBudget(index, lines, own, sun) {
+  const L = lines.map(l => Object.assign({}, l, own, { draft: true }));
+  const vecs = L.map(l => index.weigh(tfVec(l))), tvs = L.map(l => targetVecOf(index, l));
+  return L.map((l, k) => {
+    const reasons = [], refs = [];
+    const sim = searchSimilar(index, l, { limit: 400 });
+    const upper = sim.all.filter(r => r.verdict === "통폐합 검토").slice(0, 3);
+    if (upper.length) { reasons.push({ lv: 2, t: `상위기관 유사사업 ${upper.length}건`, d: upper.map(r => `${r.p.org} 「${r.p.name}」(${Math.round(r.score * 100)}%)`).join(", ") }); refs.push(...upper); }
+    const link = sim.all.filter(r => r.verdict === "연계 검토").slice(0, 2);
+    if (!upper.length && link.length) { reasons.push({ lv: 1, t: "상위기관 연계 필요", d: link.map(r => `${r.p.org} 「${r.p.name}」`).join(", ") }); refs.push(...link); }
+    const inner = L.map((m, j) => ({ j, m, s: j === k ? 0 : cos(vecs[k], vecs[j]), ts: cos(tvs[k], tvs[j]) })).filter(x => x.s >= TH.merge && x.m.dept !== l.dept);
+    if (inner.length) reasons.push({ lv: 2, t: "예산안 내 부서 간 유사사업", d: inner.map(x => `${x.m.dept} 「${x.m.name}」(${Math.round(x.s * 100)}%)`).join(", ") });
+    const self = sim.all.filter(r => r.verdict === "자체 기존사업");
+    const sameOld = self.find(r => r.score >= 0.6);
+    if (l.kind === "신규" && self.length && self[0].score >= 0.35) reasons.push({ lv: 2, t: "기존 자체사업과 유사(신규 요구)", d: self.slice(0, 2).map(r => `「${r.p.name}」(${Math.round(r.score * 100)}%)`).join(", ") });
+    if (l.prev > 0 && l.req >= l.prev * 1.3 && l.req - l.prev >= 50) reasons.push({ lv: 1, t: `전년 대비 +${Math.round((l.req / l.prev - 1) * 100)}% 증액`, d: `${l.prev.toLocaleString()} → ${l.req.toLocaleString()}백만원` });
+    if (sameOld && sun) { const s = sun[sameOld.i]; if (s && s.flags.filter(x => !x.startsWith("상위기관")).length >= 2) reasons.push({ lv: s.flags.length >= 3 ? 2 : 1, t: `기존사업 일몰 신호 ${s.flags.length}개`, d: s.flags.join(" / ") }); }
+    const peers = new Set(sim.all.filter(r => r.verdict === "타 지역 사례" && r.score >= 0.4).map(r => r.p.org)).size;
+    const max = reasons.reduce((m, r) => Math.max(m, r.lv), 0);
+    return { k, l, reasons, refs, peers, grade: max >= 2 ? "조정 필요" : max === 1 ? "검토" : "적정" };
+  });
+}
+function rowToProject(r) {
+  const arr = s => String(s ?? "").split(/[;|/]/).map(x => x.trim()).filter(Boolean);
+  return { type: r[0], org: r[1], sido: r[2] || "", sigungu: r[3] || "", name: r[4], field: r[5], purpose: r[6], target: r[7], content: r[8],
+    budget: Number(String(r[9] ?? "").replace(/,/g, "")) || 0, start: r[10] || "", end: r[11] || "",
+    exec: Array.isArray(r[12]) ? r[12] : arr(r[12]).map(Number), perf: Array.isArray(r[13]) ? r[13] : arr(r[13]).map(x => /^(true|o|y|달성|1)$/i.test(x)), ext: Number(r[14]) || 0 };
+}
+if (typeof module !== "undefined") module.exports = { buildIndex, searchSimilar, allEdges, clusters, sunsetSignals, analyzeBudget, relation, words, tfVec, cos, TH };
+
+</script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => Number(n || 0).toLocaleString("ko-KR");
+const eok = n => (n / 100).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "억원"; // 백만원 → 억원
+let PROJ = generateProjects(), IDX, EDGES, VERT, CLUS, SUN, SOURCE = "";
+let BUDGET = SAMPLE_BUDGET.map(b => ({ dept: b[0], name: b[1], kind: b[2], purpose: b[3], target: b[4], content: b[5], req: b[6], prev: b[7] })), BRES = null;
+const AI = { url: "", model: "", key: "" };
+const SIDOS = Object.keys(REGIONS);
+const VB = { "통폐합 검토": "b-red", "자체 기존사업": "b-red", "연계 검토": "b-amber", "타 지역 사례": "b-sky", "참고": "b-gray",
+  "조정 필요": "b-red", "검토": "b-amber", "적정": "b-green", "일몰 검토": "b-red", "축소·통합 검토": "b-amber", "점검": "b-yellow", "유지": "b-green" };
+const badge = v => `<span class="badge ${VB[v] || "b-gray"}">${esc(v)}</span>`;
+const period = p => p.draft ? "(구상 중)" : `${p.start || "?"}~${p.end || "계속"}`;
+const orgCell = p => `<span class="type">${esc(p.type)}</span>${esc(p.org)}`;
+
+function analyzeAll() {
+  IDX = buildIndex(PROJ); EDGES = allEdges(IDX);
+  VERT = EDGES.filter(e => e.rel === "vertical" && (e.verdict === "통폐합 검토" || e.verdict === "연계 검토"));
+  CLUS = clusters(IDX, EDGES); SUN = sunsetSignals(IDX, EDGES); BRES = null;
+  const orgs = new Set(PROJ.map(p => p.org));
+  SOURCE = SOURCE || `모의데이터(가상) ${fmt(PROJ.length)}건`;
+  $("#x-info").textContent = `현재 데이터: ${SOURCE} · 기관 ${fmt(orgs.size)}곳 · 비교한 사업 쌍 ${fmt(EDGES.length)}개`;
+  fillSelects(); renderDash(); renderSearch(); renderClusters(); renderPairs(); renderSunset();
+  if ($("#b-out").innerHTML) runBudget();
+}
+function fillSelects() {
+  const opt = (arr, all) => (all ? `<option value="">${all}</option>` : "") + arr.map(x => `<option>${esc(x)}</option>`).join("");
+  for (const id of ["#s-sido", "#p-sido", "#u-sido"]) { const v = $(id).value; $(id).innerHTML = opt(SIDOS, "시도 전체"); $(id).value = v; }
+  for (const id of ["#b-sido", "#q-sido"]) { const v = $(id).value || "경기"; $(id).innerHTML = opt(SIDOS); $(id).value = v; }
+  const fields = [...new Set(PROJ.map(p => p.field).filter(Boolean))].sort(), fv = $("#s-field").value;
+  $("#s-field").innerHTML = opt(fields, "분야 전체"); $("#s-field").value = fv; sggOptions();
+}
+function sggOptions() { const sd = $("#s-sido").value, v = $("#s-sgg").value; const l = sd ? [...new Set(PROJ.filter(p => p.sido === sd && p.sigungu).map(p => p.sigungu))].sort() : [];
+  $("#s-sgg").innerHTML = '<option value="">시군구 전체</option>' + l.map(x => `<option>${esc(x)}</option>`).join(""); $("#s-sgg").value = l.includes(v) ? v : ""; }
+
+// ── 전국 현황
+function seqColor(t) { const R = ["#cde2fb","#b7d3f6","#9ec5f4","#86b6ef","#6da7ec","#5598e7","#3987e5","#2a78d6","#256abf","#1c5cab","#184f95","#104281","#0d366b"]; return R[Math.max(0, Math.min(R.length - 1, Math.round(t * (R.length - 1))))]; }
+function renderDash() {
+  const gi = new Set(PROJ.filter(p => p.type === "기초").map(p => p.org)).size, kw = new Set(PROJ.filter(p => p.type === "광역").map(p => p.org)).size;
+  const cen = new Set(PROJ.filter(p => p.type === "국가" || p.type === "공공기관").map(p => p.org)).size;
+  const merge = VERT.filter(e => e.verdict === "통폐합 검토"), lowSet = new Map();
+  for (const e of merge) { const lo = (e.a.type === "기초" || (e.a.type === "광역" && (e.b.type === "국가" || e.b.type === "공공기관"))) ? e.i : e.j; lowSet.set(lo, PROJ[lo]); }
+  const dupBudget = [...lowSet.values()].reduce((s, p) => s + p.budget, 0);
+  const benefit = CLUS.filter(c => c.benefit), std = benefit.filter(c => !c.nat.length && c.giCount >= 40);
+  $("#d-stats").innerHTML = `<div class="stat"><b>${fmt(PROJ.length)}건</b><span>등록 사업(중앙 ${cen}·광역 ${kw}·기초 ${gi}개 기관)</span></div>
+   <div class="stat"><b>${CLUS.length}개</b><span>전국 유사사업군</span></div>
+   <div class="stat"><b style="color:var(--red)">${fmt(lowSet.size)}건</b><span>상위기관과 통폐합 검토 대상 지자체 사업</span></div>
+   <div class="stat"><b style="color:var(--red)">${eok(dupBudget)}</b><span>그 사업들의 예산 합계(검토 대상 규모)</span></div>
+   <div class="stat"><b>${std.length}개</b><span>국가 표준화 건의 후보 사업군</span></div>`;
+  const top = benefit[0];
+  $("#d-insight").innerHTML = top ? `<b>요약</b> · 지자체 사업 ${fmt(lowSet.size)}건(${eok(dupBudget)})이 국가·광역 사업과 대상·내용이 겹칩니다. 가장 널리 퍼진 현금·바우처성 사업은 「${esc(top.label)}」 유형으로, 시·군·구 ${top.giCount}곳(${Math.round(top.giCount / 226 * 100)}%)이 각자 시행합니다.` : "";
+  const t12 = benefit.slice(0, 12), mx = 226;
+  $("#d-bars").innerHTML = t12.map(c => `<div class="bar" data-cl="${c.id}" title="${esc(c.label)}: 시·군·구 ${c.giCount}곳, 광역 ${c.kwangCount}곳${c.nat.length ? ", 국가 사업 있음" : ""}"><div class="lab">${esc(c.label)}${c.nat.length ? ' <span class="badge b-amber" style="font-size:11px">국가사업 有</span>' : ""}</div><div class="track"><div class="fill" style="width:${c.giCount / mx * 100}%"></div></div><div class="val">${c.giCount}곳 · ${Math.round(c.giCount / 226 * 100)}%</div></div>`).join("");
+  const byF = {}; for (const p of lowSet.values()) byF[p.field || "기타"] = (byF[p.field || "기타"] || 0) + p.budget;
+  const fl = Object.entries(byF).sort((a, b) => b[1] - a[1]), fm = fl[0]?.[1] || 1;
+  $("#d-fbars").innerHTML = fl.map(([f, v]) => `<div class="bar" data-field="${esc(f)}" title="${esc(f)}: ${eok(v)}"><div class="lab">${esc(f)}</div><div class="track"><div class="fill" style="width:${v / fm * 100}%"></div></div><div class="val">${eok(v)}</div></div>`).join("");
+  const cols = benefit.slice(0, 10), rows = SIDOS.filter(s => REGIONS[s].length);
+  let h = `<table class="heat"><tr><th></th>${cols.map(c => `<th title="${esc(c.label)}">${esc(c.label)}</th>`).join("")}</tr>`;
+  for (const sd of rows) {
+    const n = REGIONS[sd].length;
+    h += `<tr><td class="rh">${sd}</td>` + cols.map(c => { const k = c.bySido[sd] || 0, r = k / n, bg = k ? seqColor(r) : "#f0efec", fg = r > .55 ? "#fff" : "#1d2433";
+      return `<td style="background:${bg};color:${fg}" title="${sd} · ${esc(c.label)}: 시·군·구 ${n}곳 중 ${k}곳(${Math.round(r * 100)}%)">${Math.round(r * 100)}</td>`; }).join("") + "</tr>";
+  }
+  $("#d-heat").innerHTML = h + "</table>";
+  $("#d-legend").innerHTML = "0%" + [0, .2, .4, .6, .8, 1].map(t => `<i style="background:${seqColor(t)}"></i>`).join("") + "100%";
+}
+$("#d-bars").onclick = e => { const b = e.target.closest("[data-cl]"); if (b) { go("cluster"); showCluster(+b.dataset.cl); } };
+$("#d-fbars").onclick = e => { const b = e.target.closest("[data-field]"); if (b) { go("pairs"); $("#p-v").value = "통폐합 검토"; PF = b.dataset.field; renderPairs(); } };
+
+// ── 예산안 분석
+function runBudget() {
+  const own = { type: $("#b-type").value, org: $("#b-org").value.trim() || "(우리 기관)", sido: $("#b-sido").value };
+  if (!BUDGET.length) { $("#b-out").innerHTML = '<div class="card empty">예산안이 없습니다.</div>'; return; }
+  BRES = analyzeBudget(IDX, BUDGET, own, SUN);
+  const sum = g => BRES.filter(r => r.grade === g), amt = l => l.reduce((s, r) => s + r.l.req, 0);
+  const tot = amt(BRES), adj = sum("조정 필요"), chk = sum("검토"), ok = sum("적정");
+  const depts = {}; for (const r of BRES) { const d = depts[r.l.dept] ||= { n: 0, req: 0, adj: 0, chk: 0, adjAmt: 0 }; d.n++; d.req += r.l.req; if (r.grade === "조정 필요") { d.adj++; d.adjAmt += r.l.req; } if (r.grade === "검토") d.chk++; }
+  const order = { "조정 필요": 0, "검토": 1, "적정": 2 };
+  const L = [...BRES].sort((a, b) => order[a.grade] - order[b.grade] || b.l.req - a.l.req);
+  $("#b-out").innerHTML = `<div class="stats">
+    <div class="stat"><b>${BRES.length}건 · ${eok(tot)}</b><span>${esc(own.org)} 예산안 요구액</span></div>
+    <div class="stat"><b style="color:var(--red)">${adj.length}건 · ${eok(amt(adj))}</b><span>조정 필요(중복·일몰 신호 강함)</span></div>
+    <div class="stat"><b style="color:var(--amber)">${chk.length}건 · ${eok(amt(chk))}</b><span>검토(연계·증액·신호 1개)</span></div>
+    <div class="stat"><b style="color:var(--green)">${ok.length}건 · ${eok(amt(ok))}</b><span>적정</span></div></div>
+   <div>
+    <div class="card tablewrap" style="max-height:none"><table><tr><th>등급</th><th>부서 · 사업명</th><th class="num">요구액(백만원)</th><th>확인된 근거</th><th class="num">전국 시행</th><th></th></tr>
+     ${L.map(r => `<tr><td>${badge(r.grade)}</td><td><div class="meta">${esc(r.l.dept)} · ${esc(r.l.kind)}</div><b>${esc(r.l.name)}</b></td>
+       <td class="num">${fmt(r.l.req)}<div class="meta">전년 ${r.l.prev ? fmt(r.l.prev) : "-"}</div></td>
+       <td>${r.reasons.map(x => `<div class="reason"><b style="color:${x.lv >= 2 ? "var(--red)" : "var(--amber)"}">${esc(x.t)}</b> <span class="meta">${esc(x.d)}</span></div>`).join("") || '<span class="meta">특이사항 없음</span>'}</td>
+       <td class="num">${r.peers ? r.peers + "곳" : "-"}</td><td><button class="btn sm" data-bl="${r.k}">상세·의견서</button></td></tr>`).join("")}</table></div>
+    <div class="grid2b"><div class="card"><h3>부서별 요약</h3><table><tr><th>부서</th><th class="num">건수</th><th class="num">요구액</th><th class="num">조정 필요</th></tr>
+      ${Object.entries(depts).sort((a, b) => b[1].adjAmt - a[1].adjAmt).map(([d, v]) => `<tr><td>${esc(d)}</td><td class="num">${v.n}</td><td class="num">${fmt(v.req)}</td><td class="num" style="color:${v.adj ? "var(--red)" : "inherit"}">${v.adj ? v.adj + "건 " + fmt(v.adjAmt) : "-"}</td></tr>`).join("")}</table>
+      <p class="note">금액 단위: 백만원. 「전국 시행」은 다른 시·도에서 같은 성격의 사업을 하는 기관 수로, 단가·성과 비교에 씁니다.</p></div>
+     <div class="card" style="align-self:start"><h3>내보내기</h3><div class="row"><button class="btn" id="b-csv">검토 결과 CSV</button><button class="btn" id="b-memo">전체 검토의견서 보기</button></div><p class="note">검토의견서는 근거를 문장으로 정리한 초안입니다. 예산부서 심사 자료에 붙여 쓰세요.</p></div></div>
+   </div>`;
+}
+function memoOf(r) {
+  const l = r.l, out = [`[${r.grade}] ${l.dept} 「${l.name}」 (${l.kind}, 요구액 ${fmt(l.req)}백만원${l.prev ? `, 전년 ${fmt(l.prev)}백만원` : ""})`];
+  if (!r.reasons.length) out.push(" - 국가·광역 유사사업, 부서 간 중복, 일몰 신호가 확인되지 않음. 요구액대로 검토 가능.");
+  for (const x of r.reasons) out.push(` - ${x.t}: ${x.d}`);
+  if (r.reasons.some(x => x.t.startsWith("상위기관 유사"))) out.push(" ▶ 의견: 상위기관 사업과 수혜자 중복 여부를 명단 대조로 확인하고, 상위 사업의 대상 밖을 보완하는 방식(대상 차별화·추가 지원)으로 재설계하거나 감액 검토.");
+  if (r.reasons.some(x => x.t.startsWith("예산안 내"))) out.push(" ▶ 의견: 부서 간 유사사업은 하나의 사업으로 통합하거나 대상·창구를 나누어 중복 지급을 방지.");
+  if (r.reasons.some(x => x.t.startsWith("기존 자체"))) out.push(" ▶ 의견: 신규 편성 대신 기존 사업의 지원 항목·대상 확대로 흡수 가능한지 검토.");
+  if (r.reasons.some(x => x.t.includes("일몰"))) out.push(" ▶ 의견: 집행 부진·성과 미달이 반복되어 일몰 또는 사업 방식 전면 개편 검토.");
+  if (r.reasons.some(x => x.t.includes("증액"))) out.push(" ▶ 의견: 증액 사유(대상자 증가·단가 인상)의 산출 근거 확인.");
+  if (r.peers) out.push(` ※ 참고: 다른 시·도 ${r.peers}곳이 같은 성격의 사업을 시행 — 단가·성과 비교 가능.`);
+  return out.join("\n");
+}
+$("#b-out").onclick = e => {
+  const b = e.target.closest("[data-bl]");
+  if (b) { const r = BRES[+b.dataset.bl]; openModal(`${r.l.dept} 「${r.l.name}」 검토`, `<div class="ai">${esc(memoOf(r))}</div>` + (r.refs.length ? `<h3 style="margin:16px 0 6px;font-size:15px">비교 대상 사업</h3>` + r.refs.map(x => resCard(x, { ...r.l, type: $("#b-type").value, org: $("#b-org").value, sido: $("#b-sido").value, draft: true })).join("") : "")); return; }
+  if (e.target.id === "b-memo") openModal("예산안 검토의견서(초안)", `<div class="row" style="margin:8px 0"><button class="btn sm" id="m-copy">복사</button><span class="note" id="m-cmsg"></span></div><div class="ai" id="m-memo">${esc(BRES.map(memoOf).join("\n\n"))}</div>`);
+  if (e.target.id === "b-csv") download("예산안_중복분석.csv", toCSV([["등급", "부서", "사업명", "구분", "요구액", "전년예산", "근거", "전국 시행 기관 수"], ...BRES.map(r => [r.grade, r.l.dept, r.l.name, r.l.kind, r.l.req, r.l.prev, r.reasons.map(x => x.t + ": " + x.d).join(" / "), r.peers])]));
+};
+$("#b-go").onclick = () => runBudget();
+$("#b-sample").onclick = () => { BUDGET = SAMPLE_BUDGET.map(b => ({ dept: b[0], name: b[1], kind: b[2], purpose: b[3], target: b[4], content: b[5], req: b[6], prev: b[7] })); $("#b-type").value = "기초"; $("#b-sido").value = "경기"; $("#b-org").value = "경기 구리시"; $("#b-msg").innerHTML = '<span class="ok">모의 예산안 20건을 불러왔습니다(가상).</span>'; runBudget(); };
+$("#b-tpl").onclick = () => download("예산안_양식.csv", toCSV([BUDGET_FIELDS, SAMPLE_BUDGET[0].slice(0, 8)]));
+$("#b-file").onchange = e => readFile(e.target.files[0], (rows) => {
+  const H = rows.shift().map(h => h.trim()), col = (...names) => H.findIndex(h => names.some(n => h.replace(/\s/g, "").includes(n)));
+  const ix = { dept: col("부서"), name: col("세부사업명", "사업명"), kind: col("구분", "신규"), purpose: col("목적"), target: col("지원대상", "대상"), content: col("지원내용", "사업내용", "내용"), req: col("요구액", "예산안", "2027"), prev: col("전년", "2026") };
+  if (ix.name < 0 || ix.req < 0) throw new Error("사업명·요구액 열을 찾지 못했습니다");
+  const unit = /천원/.test(H[ix.req]) ? 1000 : 1, num = v => (Number(String(v ?? "").replace(/,/g, "")) || 0) / unit;
+  BUDGET = rows.filter(r => r[ix.name]).map(r => ({ dept: r[ix.dept] || "(부서 미기재)", name: r[ix.name], kind: /신규/.test(r[ix.kind] || "") ? "신규" : "계속", purpose: r[ix.purpose] || "", target: r[ix.target] || "", content: r[ix.content] || "", req: num(r[ix.req]), prev: ix.prev >= 0 ? num(r[ix.prev]) : 0 }));
+  $("#b-msg").innerHTML = `<span class="ok">${BUDGET.length}건을 불러왔습니다. 원본 파일은 바뀌지 않았습니다.</span>`; runBudget();
+}, m => $("#b-msg").innerHTML = `<span class="err">${esc(m)}</span>`);
+
+// ── 사업 찾아보기
+let SPAGE = 0;
+function renderSearch() {
+  const q = $("#s-q").value.trim(), t = $("#s-type").value, sd = $("#s-sido").value, sg = $("#s-sgg").value, f = $("#s-field").value;
+  let L = PROJ.map((p, i) => ({ p, i, s: 0 })).filter(x => (!t || x.p.type === t) && (!sd || x.p.sido === sd || (x.p.type === "국가" || x.p.type === "공공기관")) && (!sg || x.p.sigungu === sg) && (!f || x.p.field === f));
+  if (q) { const terms = [...new Set([...q.split(/\s+/).filter(w => w.length >= 2), ...words(q)])], sim = new Map(searchSimilar(IDX, { name: q, purpose: q, target: q, content: q, org: "", type: "국가" }, { limit: 3000 }).all.map(r => [r.i, r.score]));
+    L.forEach(x => { const hay = [x.p.org, x.p.name, x.p.field, x.p.purpose, x.p.target, x.p.content].join(" "); x.s = terms.filter(w => hay.includes(w)).length + (sim.get(x.i) || 0) * 3; });
+    L = L.filter(x => x.s > 0.5).sort((a, b) => b.s - a.s); }
+  const dup = new Map(); for (const e of VERT) if (e.verdict === "통폐합 검토") { dup.set(e.i, (dup.get(e.i) || 0) + 1); dup.set(e.j, (dup.get(e.j) || 0) + 1); }
+  $("#s-cnt").textContent = `${fmt(L.length)}건`;
+  const per = 100, pages = Math.max(1, Math.ceil(L.length / per)); SPAGE = Math.min(SPAGE, pages - 1);
+  $("#s-table").innerHTML = `<tr><th>기관</th><th>사업명</th><th>분야</th><th>지원대상</th><th>지원내용</th><th class="num">예산(백만원)</th><th>기간</th><th></th></tr>` +
+    (L.slice(SPAGE * per, SPAGE * per + per).map(x => { const d = dup.get(x.i); return `<tr><td class="nw">${orgCell(x.p)}</td><td><b>${esc(x.p.name)}</b>${d ? `<div style="font-size:12px;font-weight:700;color:var(--red)">상·하위기관 중복 의심 ${d}건</div>` : ""}</td><td class="nw">${esc(x.p.field)}</td><td>${esc(x.p.target)}</td><td>${esc(x.p.content)}</td><td class="num">${fmt(x.p.budget)}</td><td class="nw">${esc(period(x.p))}</td><td><button class="btn sm" data-sim="${x.i}">비슷한 사업</button></td></tr>`; }).join("") || `<tr><td colspan="8" class="empty">찾는 사업이 없습니다.</td></tr>`);
+  pager("#s-pager", SPAGE, pages, p => { SPAGE = p; renderSearch(); });
+}
+$("#s-go").onclick = () => { SPAGE = 0; renderSearch(); }; $("#s-q").onkeydown = e => { if (e.key === "Enter") { SPAGE = 0; renderSearch(); } };
+["#s-type", "#s-sgg", "#s-field"].forEach(id => $(id).onchange = () => { SPAGE = 0; renderSearch(); });
+$("#s-sido").onchange = () => { sggOptions(); SPAGE = 0; renderSearch(); };
+function pager(sel, cur, pages, cb) { const el = $(sel); if (pages <= 1) { el.innerHTML = ""; return; }
+  el.innerHTML = `<button class="btn sm" ${cur ? "" : "disabled"} data-p="${cur - 1}">이전</button><span class="note">${cur + 1} / ${pages}</span><button class="btn sm" ${cur < pages - 1 ? "" : "disabled"} data-p="${cur + 1}">다음</button>`;
+  el.onclick = e => { const b = e.target.closest("[data-p]"); if (b && !b.disabled) cb(+b.dataset.p); }; }
+
+// ── 결과 카드·모달·비교
+function resCard(r, q) {
+  const p = r.p, qi = q ? encodeURIComponent(JSON.stringify(q)) : "";
+  return `<div class="res"><div class="row" style="justify-content:space-between">${badge(r.verdict)}<span class="meta">유사도 ${Math.round(r.score * 100)}% · 대상 유사도 ${Math.round((r.tsim || 0) * 100)}%</span></div>
+   <h4>${orgCell(p)} · ${esc(p.name)}</h4><div class="meta">대상: ${esc(p.target)} · 내용: ${esc(p.content)}</div>
+   <div class="meta">예산 ${fmt(p.budget)}백만원 · 기간 ${esc(period(p))}</div>
+   <div>${(r.shared || []).map(w => `<span class="kw">${esc(w)}</span>`).join("")}</div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" data-cmp="${r.i}" data-q="${qi}">비교표·AI 의견</button></div></div>`;
+}
+function resultsBlock(q, list, title) {
+  if (!list.length) return `<div class="card empty">비슷한 사업을 찾지 못했습니다. 지원대상·지원내용을 더 구체적으로 적어 보세요.</div>`;
+  const c = v => list.all.filter(r => r.verdict === v).length;
+  const show = list.all.filter(r => r.verdict !== "타 지역 사례").slice(0, 15), peer = list.all.filter(r => r.verdict === "타 지역 사례");
+  return `<div class="stats"><div class="stat"><b style="color:var(--red)">${c("자체 기존사업") + c("통폐합 검토")}건</b><span>자체 기존사업·통폐합 검토</span></div>
+   <div class="stat"><b style="color:var(--amber)">${c("연계 검토")}건</b><span>연계 검토</span></div>
+   <div class="stat"><b style="color:var(--sky)">${new Set(peer.map(r => r.p.org)).size}곳</b><span>다른 지역에서 비슷한 사업 시행(벤치마킹)</span></div></div>
+   ${show.map(r => { r.shared = r.shared || sharedWords(q, r.p, IDX.idf); return resCard(r, q); }).join("") || '<div class="card empty">우리 기관 기준 중복·연계 대상은 없습니다.</div>'}
+   ${peer.length ? `<div class="card" style="margin-top:10px"><h3>타 지역 사례 상위 10곳</h3><table><tr><th>기관</th><th>사업명</th><th>지원내용</th><th class="num">예산(백만원)</th><th class="num">유사도</th></tr>${peer.slice(0, 10).map(r => `<tr><td class="nw">${orgCell(r.p)}</td><td>${esc(r.p.name)}</td><td>${esc(r.p.content)}</td><td class="num">${fmt(r.p.budget)}</td><td class="num">${Math.round(r.score * 100)}%</td></tr>`).join("")}</table></div>` : ""}`;
+}
+function openModal(t, html) { $("#m-title").textContent = t; $("#m-body").innerHTML = html; $("#modal").classList.add("on"); }
+$("#m-close").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); };
+function ruleOpinion(a, b, score, tsim, v, shared) {
+  const L = [`■ 판정: ${v} (유사도 ${Math.round(score * 100)}%, 지원대상 유사도 ${Math.round(tsim * 100)}%)`,
+   `■ 같은 점: 공통 핵심어 「${shared.join("·") || "없음"}」. ${tsim >= .5 ? "지원대상이 상당 부분 겹칩니다." : tsim >= .25 ? "지원대상이 일부 겹칩니다." : "지원대상은 대체로 다릅니다."}`,
+   `■ 다른 점: 시행 주체(${a.type} ${a.org} / ${b.type} ${b.org}), 예산(${a.draft ? "구상 중" : fmt(a.budget)} / ${fmt(b.budget)}백만원), 방식(「${a.content}」 / 「${b.content}」).`];
+  if (v === "자체 기존사업") L.push("■ 제안: 우리 기관에 비슷한 사업이 이미 있습니다. 새 사업 대신 기존 사업의 항목·대상 확대를 먼저 검토하세요.");
+  else if (v === "통폐합 검토") L.push("■ 제안: 상·하위 기관이 같은 주민을 지원합니다. 수혜자 명단 대조로 중복 수혜를 확인하고, 상위 사업 대상 밖을 보완하도록 재설계하거나 통폐합을 검토하세요.");
+  else if (v === "연계 검토") L.push("■ 제안: 목적은 비슷하나 대상·방식이 다릅니다. 신청 창구 통합, 상호 안내, 대상 구분을 검토하세요.");
+  else if (v === "타 지역 사례") L.push("■ 제안: 다른 지역 사업으로 중복이 아닙니다. 단가·성과를 벤치마킹 자료로 쓰세요.");
+  L.push("※ 규칙 기반 자동 의견입니다. 데이터·AI 설정에서 AI를 연결하면 문장형 의견을 받을 수 있습니다.");
+  return L.join("\n");
+}
+async function aiCall(prompt) {
+  const r = await fetch(AI.url.replace(/\/$/, "") + "/chat/completions", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, AI.key ? { Authorization: "Bearer " + AI.key } : {}),
+    body: JSON.stringify({ model: AI.model, messages: [{ role: "user", content: prompt }], temperature: 0.2 }) });
+  if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); return (j.choices?.[0]?.message?.content || "").trim();
+}
+function openCompare(a, b) {
+  const score = cos(IDX.weigh(tfVec(a)), IDX.weigh(tfVec(b))), tsim = cos(targetVecOf(IDX, a), targetVecOf(IDX, b));
+  const v = verdict(score, tsim, a, b) || "참고", shared = sharedWords(a, b, IDX.idf);
+  const row = (k, x, y) => `<tr><th style="width:110px">${k}</th><td>${esc(x)}</td><td>${esc(y)}</td></tr>`;
+  openModal("두 사업 비교", `<div style="margin:10px 0">${badge(v)}</div><table><tr><th></th><th>A</th><th>B</th></tr>${row("기관", a.type + " · " + a.org, b.type + " · " + b.org)}${row("사업명", a.name, b.name)}${row("목적", a.purpose, b.purpose)}${row("지원대상", a.target, b.target)}${row("지원내용", a.content, b.content)}${row("예산(백만원)", a.draft ? "(구상 중)" : fmt(a.budget), fmt(b.budget))}${row("기간", period(a), period(b))}</table><div class="ai" id="m-ai">${esc(ruleOpinion(a, b, score, tsim, v, shared))}</div>`);
+  if (AI.url && AI.model) { $("#m-ai").textContent = "AI가 비교 의견을 쓰는 중…";
+    const P = x => `${x.type} ${x.org} 「${x.name}」\n목적: ${x.purpose}\n대상: ${x.target}\n내용: ${x.content}\n예산: ${x.draft ? "구상 중" : x.budget + "백만원"}`;
+    aiCall(`당신은 지방재정 예산 심사관입니다. 두 공공 사업의 중복 여부를 검토하세요. 판정 후보: ${v}\n\n[사업 A] ${P(a)}\n\n[사업 B] ${P(b)}\n\n■ 같은 점 ■ 다른 점 ■ 중복 수혜 가능성(높음/중간/낮음과 이유) ■ 조정 제안(통폐합·연계·유지 중 하나와 방법)을 각 2문장 이내 한국어로 쓰세요. 주어진 정보에 없는 사실은 지어내지 마세요.`)
+      .then(t => $("#m-ai").textContent = t + `\n\n※ AI(${AI.model}) 작성 — 담당자 확인 필요`).catch(e => $("#m-ai").textContent = `AI 연결 실패(${e.message}) — 규칙 기반 의견으로 대신 표시합니다.\n\n` + ruleOpinion(a, b, score, tsim, v, shared)); }
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-cmp]"); if (c) { const q = c.dataset.q ? JSON.parse(decodeURIComponent(c.dataset.q)) : null; openCompare(q || PROJ[+c.dataset.cmpA], PROJ[+c.dataset.cmp]); return; }
+  const p = e.target.closest("[data-pair]"); if (p) { const [i, j] = p.dataset.pair.split(",").map(Number); openCompare(PROJ[i], PROJ[j]); return; }
+  const s = e.target.closest("[data-sim]"); if (s) { const i = +s.dataset.sim, q = PROJ[i]; const list = searchSimilar(IDX, q, { excludeIdx: i, limit: 40 });
+    openModal(`${q.org} 「${q.name}」와 비슷한 사업`, resultsBlock(q, list)); return; }
+  if (e.target.id === "m-copy") { const t = $("#m-memo").textContent; try { navigator.clipboard.writeText(t).then(() => $("#m-cmsg").textContent = "복사했습니다.", () => $("#m-cmsg").textContent = "복사가 막혀 있습니다. 직접 선택해 복사하세요."); } catch { $("#m-cmsg").textContent = "복사가 막혀 있습니다. 직접 선택해 복사하세요."; } }
+});
+
+// ── 새 사업 중복 확인
+$("#q-go").onclick = () => {
+  const q = { name: $("#q-name").value, purpose: $("#q-purpose").value, target: $("#q-target").value, content: $("#q-content").value, type: $("#q-type").value, org: $("#q-org").value.trim() || "(구상 중)", sido: $("#q-sido").value, draft: true };
+  if (!(q.name + q.purpose + q.target + q.content).trim()) { $("#q-out").innerHTML = '<div class="card empty">사업명이나 내용을 한 줄 이상 적어 주세요.</div>'; return; }
+  $("#q-out").innerHTML = resultsBlock(q, searchSimilar(IDX, q, { limit: 60 }));
+};
+$("#q-ex").onclick = () => { $("#q-name").value = "청년 면접 정장 무료 대여"; $("#q-type").value = "기초"; $("#q-sido").value = "경기"; $("#q-org").value = "경기 구리시";
+  $("#q-purpose").value = "청년 구직 비용 부담 완화"; $("#q-target").value = "구리시 거주 미취업 청년(19~39세)"; $("#q-content").value = "면접용 정장 무료 대여, 면접 1회당 교통비 지원"; $("#q-go").click(); };
+
+// ── 유사사업군
+function renderClusters() {
+  $("#c-table").innerHTML = `<tr><th>사업군(대표 이름)</th><th>분야</th><th class="num">시·군·구</th><th class="num">광역</th><th>국가·공공기관 사업</th><th class="num">지자체 예산 합</th><th>권고</th></tr>` +
+    CLUS.map(c => `<tr class="click" data-cl="${c.id}"><td><b>${esc(c.label)}</b></td><td class="nw">${esc(c.field)}</td><td class="num">${c.giCount}곳</td><td class="num">${c.kwangCount}곳</td><td>${c.nat.map(p => esc(p.org + " 「" + p.name + "」")).join("<br>") || "-"}</td><td class="num">${eok(c.localBudget)}</td><td>${badge(c.advice.split(":")[0])}<div class="meta">${esc(c.advice.split(":")[1] || "")}</div></td></tr>`).join("");
+}
+$("#c-table").onclick = e => { const r = e.target.closest("[data-cl]"); if (r) showCluster(+r.dataset.cl); };
+function showCluster(id) {
+  const c = CLUS.find(x => x.id === id); if (!c) return;
+  const ms = c.members.map(i => ({ i, p: PROJ[i] })).sort((a, b) => ({ "국가": 0, "공공기관": 0, "광역": 1, "기초": 2 }[a.p.type] - { "국가": 0, "공공기관": 0, "광역": 1, "기초": 2 }[b.p.type]) || a.p.sido.localeCompare(b.p.sido));
+  const bud = ms.filter(x => x.p.type === "기초").map(x => x.p.budget).sort((a, b) => a - b), med = bud[Math.floor(bud.length / 2)] || 0;
+  $("#c-detail").innerHTML = `<div class="card"><h3>「${esc(c.label)}」 사업군 — ${ms.length}개 사업</h3>
+   <p class="meta">시·군·구 ${c.giCount}곳 · 광역 ${c.kwangCount}곳 · 시·군·구 예산 중앙값 ${fmt(med)}백만원(최소 ${fmt(bud[0] || 0)} ~ 최대 ${fmt(bud[bud.length - 1] || 0)}) · ${esc(c.advice)}</p>
+   <div class="tablewrap"><table><tr><th>기관</th><th>사업명</th><th>지원대상</th><th>지원내용</th><th class="num">예산(백만원)</th><th></th></tr>
+   ${ms.map(x => `<tr><td class="nw">${orgCell(x.p)}</td><td>${esc(x.p.name)}</td><td>${esc(x.p.target)}</td><td>${esc(x.p.content)}</td><td class="num">${fmt(x.p.budget)}</td><td><button class="btn sm" data-sim="${x.i}">비슷한 사업</button></td></tr>`).join("")}</table></div></div>`;
+  $("#c-detail").scrollIntoView({ behavior: "smooth" });
+}
+
+// ── 중앙-지방 중복 목록
+let PPAGE = 0, PF = "";
+function filtPairs() { const sd = $("#p-sido").value, o = $("#p-org").value.trim(), v = $("#p-v").value;
+  return VERT.filter(e => (!v || e.verdict === v) && (!sd || e.a.sido === sd || e.b.sido === sd) && (!o || e.a.org.includes(o) || e.b.org.includes(o)) && (!PF || e.a.field === PF || e.b.field === PF)); }
+function renderPairs() {
+  const L = filtPairs(), per = 100, pages = Math.max(1, Math.ceil(L.length / per)); PPAGE = Math.min(PPAGE, pages - 1);
+  const lows = new Map(); for (const e of L) { const lo = e.a.type === "기초" ? e.a : e.b.type === "기초" ? e.b : (e.a.type === "광역" ? e.a : e.b); lows.set(lo, 1); }
+  $("#p-cnt").textContent = (PF ? `분야: ${PF} · ` : "") + `${fmt(L.length)}쌍`;
+  $("#p-stats").innerHTML = `<div class="stat"><b>${fmt(L.length)}쌍</b><span>상·하위 기관 중복 의심 쌍</span></div><div class="stat"><b>${fmt(lows.size)}건</b><span>관련 하위기관 사업</span></div><div class="stat"><b>${eok([...lows.keys()].reduce((s, p) => s + p.budget, 0))}</b><span>하위기관 사업 예산 합계</span></div>`;
+  $("#p-table").innerHTML = `<tr><th>판정</th><th class="num">유사도</th><th>상위기관 사업</th><th>하위기관 사업</th><th class="num">예산(백만원)</th><th></th></tr>` +
+    (L.slice(PPAGE * per, PPAGE * per + per).map(e => { const [hi, lo] = (e.a.type === "기초" || (e.a.type === "광역" && e.b.type !== "기초")) ? [e.b, e.a] : [e.a, e.b];
+      return `<tr><td>${badge(e.verdict)}</td><td class="num">${Math.round(e.score * 100)}%</td><td>${orgCell(hi)}<br><b>${esc(hi.name)}</b></td><td>${orgCell(lo)}<br><b>${esc(lo.name)}</b></td><td class="num">${fmt(lo.budget)}</td><td><button class="btn sm" data-pair="${e.i},${e.j}">비교</button></td></tr>`; }).join("") || `<tr><td colspan="6" class="empty">해당 없음</td></tr>`);
+  pager("#p-pager", PPAGE, pages, p => { PPAGE = p; renderPairs(); });
+}
+["#p-sido", "#p-v"].forEach(id => $(id).onchange = () => { PPAGE = 0; PF = ""; renderPairs(); }); $("#p-org").oninput = () => { PPAGE = 0; renderPairs(); };
+$("#p-csv").onclick = () => download("중앙지방_중복의심.csv", toCSV([["판정", "유사도(%)", "A 기관", "A 사업", "B 기관", "B 사업", "A 예산", "B 예산"], ...filtPairs().map(e => [e.verdict, Math.round(e.score * 100), e.a.org, e.a.name, e.b.org, e.b.name, e.a.budget, e.b.budget])]));
+
+// ── 일몰 신호
+let UPAGE = 0;
+function filtSun() { const sd = $("#u-sido").value, o = $("#u-org").value.trim(), only = $("#u-only").checked; return SUN.filter(x => (!sd || x.p.sido === sd) && (!o || x.p.org.includes(o)) && (!only || x.flags.length)); }
+function renderSunset() {
+  const L = filtSun().sort((a, b) => b.flags.length - a.flags.length || b.p.budget - a.p.budget), per = 100, pages = Math.max(1, Math.ceil(L.length / per)); UPAGE = Math.min(UPAGE, pages - 1);
+  const c = l => L.filter(x => x.light === l);
+  $("#u-stats").innerHTML = ["일몰 검토", "축소·통합 검토", "점검"].map(l => `<div class="stat"><b>${c(l).length}건 · ${eok(c(l).reduce((s, x) => s + x.p.budget, 0))}</b><span>${badge(l)}</span></div>`).join("");
+  $("#u-table").innerHTML = `<tr><th>신호</th><th>기관 · 사업</th><th class="num">예산(백만원)</th><th>기간</th><th class="num">집행률(최근 3년)</th><th>근거</th></tr>` +
+    (L.slice(UPAGE * per, UPAGE * per + per).map(x => `<tr><td>${badge(x.light)}</td><td>${orgCell(x.p)}<br><b>${esc(x.p.name)}</b></td><td class="num">${fmt(x.p.budget)}</td><td class="nw">${esc(period(x.p))}</td><td class="num">${(x.p.exec || []).join(" → ")}%</td><td>${x.flags.map(f => "· " + esc(f)).join("<br>") || "-"}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">해당 없음</td></tr>`);
+  pager("#u-pager", UPAGE, pages, p => { UPAGE = p; renderSunset(); });
+}
+["#u-sido", "#u-only"].forEach(id => $(id).onchange = () => { UPAGE = 0; renderSunset(); }); $("#u-org").oninput = () => { UPAGE = 0; renderSunset(); };
+$("#u-csv").onclick = () => download("일몰신호.csv", toCSV([["신호", "기관", "사업", "예산", "기간", "근거"], ...filtSun().map(x => [x.light, x.p.org, x.p.name, x.p.budget, period(x.p), x.flags.join(" / ")])]));
+
+// ── 탭
+function go(t) { $$("#nav button").forEach(x => x.classList.toggle("on", x.dataset.t === t)); $$("main section").forEach(s => s.classList.toggle("on", s.id === "t-" + t)); window.scrollTo(0, 0); }
+$("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; go(b.dataset.t); if (b.dataset.t === "budget" && !$("#b-out").innerHTML) runBudget(); };
+
+// ── 파일·CSV
+function toCSV(rows) { return "﻿" + rows.map(r => r.map(v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\r\n"); }
+function download(name, text) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch (e) { alertMsg("내려받기가 막혀 있습니다. 파일로 열어 사용하세요."); } }
+function alertMsg(m) { openModal("안내", `<p>${esc(m)}</p>`); }
+function parseCSV(t) { const rows = []; let r = [], f = "", q = false; t = t.replace(/^﻿/, "");
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { r.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; r.push(f); rows.push(r); r = []; f = ""; } else f += c; }
+  if (f || r.length) { r.push(f); rows.push(r); } return rows.filter(x => x.some(v => String(v).trim())); }
+function readFile(f, ok, bad) { if (!f) return; const rd = new FileReader();
+  rd.onload = () => { try { let rows; const txt = String(rd.result);
+      if (/^\s*[\[{]/.test(txt)) { const j = JSON.parse(txt), arr = Array.isArray(j) ? j : (j.data || j.items || j.response?.body?.items || []); if (!arr.length) throw new Error("JSON에서 목록을 찾지 못했습니다"); const H = [...new Set(arr.flatMap(o => Object.keys(o)))]; rows = [H, ...arr.map(o => H.map(h => o[h] ?? ""))]; }
+      else rows = parseCSV(txt);
+      if (rows.length < 2) throw new Error("내용이 비어 있습니다"); ok(rows); } catch (err) { bad("불러오기 실패: " + err.message); } };
+  rd.readAsText(f, "utf-8"); }
+// 공개자료 열 이름 자동 매핑(보조금24·지방재정365·표준 양식)
+const COLS = { type: ["기관구분", "소관기관유형", "기관유형"], org: ["기관명", "소관기관명", "자치단체명", "지자체명"], sido: ["시도명", "시도"], sigungu: ["시군구명", "시군구"],
+  name: ["세부사업명", "서비스명", "사업명"], field: ["서비스분야", "정책분야", "사업분야", "분야"], purpose: ["서비스목적요약", "서비스목적", "사업목적", "목적"],
+  target: ["지원대상", "대상"], content: ["지원내용", "사업내용", "내용"], budget: ["예산(백만원)", "예산액", "세출예산", "예산"], start: ["시작연도", "사업시작"], end: ["존속기한", "종료연도"],
+  exec: ["집행률"], perf: ["성과달성"], ext: ["연장횟수"] };
+const SIDO_RE = Object.entries(SIDO_FULL).map(([k, v]) => [k, new RegExp("^(" + v + "|" + k + ")")]);
+function mapRows(rows) {
+  const H = rows[0].map(h => String(h).replace(/\s/g, "")), idx = {};
+  for (const [k, names] of Object.entries(COLS)) idx[k] = H.findIndex(h => names.some(n => h === n.replace(/\s/g, ""))) >= 0 ? H.findIndex(h => names.some(n => h === n.replace(/\s/g, ""))) : H.findIndex(h => names.some(n => h.includes(n.replace(/\s/g, ""))));
+  if (idx.name < 0) throw new Error("사업명(서비스명) 열을 찾지 못했습니다");
+  const unit = idx.budget >= 0 ? (/천원/.test(H[idx.budget]) ? 1000 : /\(원\)|^예산액\(원/.test(H[idx.budget]) ? 1e6 : 1) : 1;
+  const g = (r, k) => idx[k] >= 0 ? String(r[idx[k]] ?? "").trim() : "";
+  return rows.slice(1).filter(r => g(r, "name")).map(r => {
+    let org = g(r, "org"), type = g(r, "type"), sido = g(r, "sido"), sgg = g(r, "sigungu");
+    if (!sido) for (const [k, re] of SIDO_RE) if (re.test(org)) { sido = k; break; }
+    if (SIDO_FULL[sido] === undefined) for (const [k, v] of Object.entries(SIDO_FULL)) if (sido === v) sido = k;
+    if (!type || !["국가", "광역", "기초", "공공기관"].includes(type)) {
+      if (/중앙행정|부$|처$|청$|위원회$/.test(type + " " + org) && !/(시|군|구|도)$/.test(org)) type = "국가";
+      else if (/공공기관|공단|공사|진흥원|재단/.test(type + " " + org)) type = "공공기관";
+      else if (/(특별시|광역시|특별자치시|특별자치도|^\S+도)$/.test(org.trim()) || /광역/.test(type)) type = "광역";
+      else type = "기초";
+    }
+    if (type === "기초" && !sgg) sgg = org.replace(/^\S+(특별시|광역시|특별자치시|특별자치도|도)\s*/, "").split(" ").pop();
+    if (type === "기초" && sido && !org.startsWith(sido)) org = `${sido} ${sgg || org}`;
+    const arr = s => s.split(/[;|/]/).map(x => x.trim()).filter(Boolean);
+    return { type, org, sido, sigungu: type === "기초" ? sgg : "", name: g(r, "name"), field: g(r, "field") || "기타", purpose: g(r, "purpose"), target: g(r, "target"), content: g(r, "content"),
+      budget: (Number(g(r, "budget").replace(/,/g, "")) || 0) / unit, start: g(r, "start"), end: g(r, "end"), exec: arr(g(r, "exec")).map(Number), perf: arr(g(r, "perf")).map(x => /^(true|o|y|달성|1)$/i.test(x)), ext: Number(g(r, "ext")) || 0 };
+  });
+}
+const projRow = p => [p.type, p.org, p.sido, p.sigungu, p.name, p.field, p.purpose, p.target, p.content, p.budget, p.start, p.end, (p.exec || []).join(";"), (p.perf || []).map(x => x ? "O" : "X").join(";"), p.ext];
+$("#x-tpl").onclick = () => download("사업목록_표준양식.csv", toCSV([FIELDS, projRow(PROJ.find(p => p.org === "경기 구리시") || PROJ[0])]));
+$("#x-cur").onclick = () => download("사업목록_현재.csv", toCSV([FIELDS, ...PROJ.map(projRow)]));
+$("#x-reset").onclick = () => withLoading(() => { PROJ = generateProjects(); SOURCE = ""; analyzeAll(); $("#x-msg").innerHTML = '<span class="ok">모의데이터로 되돌렸습니다.</span>'; });
+$("#x-file").onchange = e => { const f = e.target.files[0]; readFile(f, rows => withLoading(() => {
+  try { const P = mapRows(rows); if (P.length < 2) throw new Error("사업이 2건 이상 필요합니다");
+    PROJ = $("#x-append").checked ? PROJ.concat(P) : P; SOURCE = ($("#x-append").checked ? SOURCE + " + " : "") + `${f.name} ${fmt(P.length)}건`; analyzeAll();
+    $("#x-msg").innerHTML = `<span class="ok">${fmt(P.length)}건을 불러왔습니다(기관구분 자동 판별: 국가 ${P.filter(p => p.type === "국가").length}·광역 ${P.filter(p => p.type === "광역").length}·기초 ${P.filter(p => p.type === "기초").length}·공공기관 ${P.filter(p => p.type === "공공기관").length}). 원본 파일은 바뀌지 않았습니다.</span>`; }
+  catch (err) { $("#x-msg").innerHTML = `<span class="err">불러오기 실패: ${esc(err.message)}</span>`; } }), m => $("#x-msg").innerHTML = `<span class="err">${esc(m)}</span>`); e.target.value = ""; };
+function withLoading(fn) { $("#loading").style.display = "flex"; setTimeout(() => { try { fn(); } finally { $("#loading").style.display = "none"; } }, 30); }
+
+// ── AI 설정
+const syncAI = () => { AI.url = $("#ai-url").value.trim(); AI.model = $("#ai-model").value.trim(); AI.key = $("#ai-key").value; $("#ai-msg").textContent = AI.url && AI.model ? `현재: ${AI.model} @ ${AI.url}` : "현재: 규칙 기반 의견(AI 미연결)"; };
+["#ai-url", "#ai-model", "#ai-key"].forEach(id => $(id).oninput = syncAI);
+$("#ai-preset").onchange = e => { const v = e.target.value;
+  if (v === "ollama") { $("#ai-url").value = "http://localhost:11434/v1"; $("#ai-model").value = "exaone3.5"; }
+  if (v === "vllm") { $("#ai-url").value = "http://내부서버주소:8000/v1"; $("#ai-model").value = "gemma-3-12b-it"; }
+  if (v === "none") { $("#ai-url").value = ""; $("#ai-model").value = ""; } syncAI(); };
+$("#ai-test").onclick = async () => { syncAI(); if (!AI.url) { $("#ai-msg").textContent = "주소를 입력하세요."; return; } $("#ai-msg").textContent = "확인 중…";
+  try { await aiCall("한 단어로 답하세요: 안녕"); $("#ai-msg").innerHTML = `<span class="ok">연결 성공 (${esc(AI.model)})</span>`; } catch (e) { $("#ai-msg").innerHTML = `<span class="err">실패: ${esc(e.message)} (주소·CORS 확인)</span>`; } };
+
+withLoading(analyzeAll);
+</script>
+</body>
+</html>
